@@ -14,7 +14,7 @@ The application is a Laravel site; Render serves both the pages and built fronte
 1. Push this project to a Git provider and create a Render Blueprint from the repository. `render.yaml` defines the Docker web service and production environment settings for `https://emc.sch.ng`.
 2. Provide an externally hosted, reachable MySQL 8+ or MariaDB database. Enter its host, database name, username, and password when Render requests the `DB_*` environment variables. Do not commit credentials or copy a local database password into this repository.
 3. Set `ADMIN_BOOTSTRAP_PASSWORD` in Render to a unique password of at least 12 characters. Keep the generated `APP_KEY` stable; do not regenerate it after the first deployment.
-4. Attach `emc.sch.ng` to the Render web service under **Settings > Custom Domains**, then configure the DNS records Render displays at your domain registrar. Wait for Render to verify the domain and issue its HTTPS certificate.
+4. The Blueprint requests `emc.sch.ng` as a custom domain. In Render, open **Settings > Custom Domains** and confirm the domain was added. Then configure the exact apex and optional `www` records Render displays at the domain registrar. Use Render's destination hostname and record type; do not guess them. Remove conflicting existing `A`, `AAAA`, `ALIAS`, `ANAME`, or `CNAME` records for the hostname before adding the Render records. Wait for Render to verify the domain and issue its HTTPS certificate. The production environment is configured for secure cookies and Sanctum stateful requests on `emc.sch.ng`.
 5. After the database environment variables are set, open the Render Shell and run:
    ```sh
    php artisan migrate --force

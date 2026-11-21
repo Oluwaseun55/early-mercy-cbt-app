@@ -5,6 +5,8 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /
+    domains:
+      - emc.sch.ng
     envVars:
       - key: APP_NAME
         value: Early Mercy College CBT
@@ -26,6 +28,10 @@ services:
         value: database
       - key: SESSION_SECURE_COOKIE
         value: "true"
+      - key: SESSION_DOMAIN
+        value: ".emc.sch.ng"
+      - key: SANCTUM_STATEFUL_DOMAINS
+        value: "emc.sch.ng"
       - key: SESSION_LIFETIME
         value: "120"
       - key: STUDENT_LOGIN_URL
