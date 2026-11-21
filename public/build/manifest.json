@@ -1,0 +1,73 @@
+{
+  "_Icon-D195wnzP.js": {
+    "file": "assets/Icon-D195wnzP.js",
+    "name": "Icon",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-l0sNRNKZ.js",
+    "name": "app",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-Dx7PBD29.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/pages/HomePage.jsx",
+      "resources/js/pages/AdminDashboard.jsx",
+      "resources/js/pages/TeacherDashboard.jsx",
+      "resources/js/pages/ReportCardsTools.jsx"
+    ]
+  },
+  "resources/js/pages/AdminDashboard.jsx": {
+    "file": "assets/AdminDashboard-urHSnwg_.js",
+    "name": "AdminDashboard",
+    "src": "resources/js/pages/AdminDashboard.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_Icon-D195wnzP.js"
+    ]
+  },
+  "resources/js/pages/HomePage.jsx": {
+    "file": "assets/HomePage-PfYXXbgF.js",
+    "name": "HomePage",
+    "src": "resources/js/pages/HomePage.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_Icon-D195wnzP.js"
+    ]
+  },
+  "resources/js/pages/ReportCardsTools.jsx": {
+    "file": "assets/ReportCardsTools-sA5enyP1.js",
+    "name": "ReportCardsTools",
+    "src": "resources/js/pages/ReportCardsTools.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_Icon-D195wnzP.js"
+    ]
+  },
+  "resources/js/pages/TeacherDashboard.jsx": {
+    "file": "assets/TeacherDashboard-D9AOriGV.js",
+    "name": "TeacherDashboard",
+    "src": "resources/js/pages/TeacherDashboard.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_Icon-D195wnzP.js"
+    ]
+  },
+  "resources/js/student-login-qr.js": {
+    "file": "assets/student-login-qr-CUYBqe04.js",
+    "name": "student-login-qr",
+    "src": "resources/js/student-login-qr.js",
+    "isEntry": true
+  }
+}

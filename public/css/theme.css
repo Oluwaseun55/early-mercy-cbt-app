@@ -1,0 +1,125 @@
+/* Early Mercy College theme - colours taken from the school logo.
+   Change the three variables below to re-colour the whole app. */
+:root{
+  --emc-red:#B4232F;
+  --emc-green:#176B4D;
+  --emc-green-dark:#14543E;
+  --emc-bg:#F4F7F5;
+  --emc-ink:#183B32;
+  --emc-muted:#53645E;
+  --emc-border:#DFE8E3;
+}
+body{background:var(--emc-bg)!important;color:#26352F;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+.emc-icon{display:inline-block;width:1.15rem;height:1.15rem;flex:none;vertical-align:-.2em;stroke-width:2.35;}
+.emc-icon-lg{width:1.5rem;height:1.5rem;}
+.emc-icon-label{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;}
+.emc-stat-icon{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.7rem;background:#eef6f1;color:var(--emc-green-dark);}
+.emc-icon-button{display:inline-flex;align-items:center;gap:.4rem;}
+.emc-navbar{position:sticky;top:0;z-index:1020;background:#164F3C;border-bottom:3px solid var(--emc-red);box-shadow:0 3px 14px rgba(17,54,42,.12);}
+.emc-navbar .container{gap:.75rem;flex-wrap:wrap;}
+.emc-navbar .navbar-brand{font-weight:700;display:flex;align-items:center;gap:.6rem;}
+.emc-nav-dashboard{display:inline-flex;align-items:center;gap:.4rem;color:#fff;text-decoration:none;font-weight:650;padding:.55rem .7rem;border-radius:.55rem;}
+.emc-nav-dashboard:hover,.emc-nav-dashboard:focus{background:rgba(255,255,255,.12);color:#fff;}
+.btn-primary{background:var(--emc-green);border-color:var(--emc-green);}
+.btn-primary:hover,.btn-primary:focus{background:var(--emc-green-dark);border-color:var(--emc-green-dark);}
+.btn-outline-emc{border:2px solid var(--emc-red);color:var(--emc-red);font-weight:600;}
+.btn-outline-emc:hover{background:var(--emc-red);color:#fff;}
+a{color:var(--emc-green);} a:hover{color:var(--emc-green-dark);}
+.card{border:1px solid var(--emc-border);border-top:3px solid var(--emc-green);border-radius:.85rem;box-shadow:0 4px 16px rgba(17,54,42,.04);}
+.form-control,.form-select{border-color:#AABAB2;}
+.form-control:focus,.form-select:focus{border-color:var(--emc-green);box-shadow:0 0 0 .2rem rgba(23,107,77,.16);}
+.btn{font-weight:600;}
+.emc-hero{text-align:center;padding:2rem 1rem 1rem;}
+.emc-hero img{width:min(240px,60vw);height:auto;}
+.emc-hero h1{color:var(--emc-red);font-weight:800;margin-top:1rem;font-size:clamp(1.6rem,6vw,2.4rem);}
+.emc-motto{color:var(--emc-green);font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.emc-actions{max-width:420px;margin:1.5rem auto 0;display:grid;gap:.9rem;}
+.emc-actions .btn{padding:.9rem;font-size:1.15rem;}
+.emc-note{max-width:520px;margin:1.5rem auto 0;text-align:center;color:#555;font-size:.95rem;}
+.emc-footer{text-align:center;color:#777;font-size:.85rem;padding:2rem 0 1rem;}
+.emc-skip-link{position:absolute;left:1rem;top:-5rem;z-index:1000;background:#fff;color:var(--emc-green-dark);padding:.75rem 1rem;border:2px solid var(--emc-green-dark);border-radius:.5rem;}
+.emc-skip-link:focus{top:1rem;}
+.emc-nav-user{display:flex;align-items:center;gap:.75rem;color:#fff;}
+.emc-nav-user form{margin:0;}
+.emc-page-heading{margin:0 0 1.5rem;}
+.emc-page-heading h1,.emc-report-tools h1{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:750;color:#183b32;margin:0;}
+.emc-page-title{display:flex;align-items:center;gap:.55rem;}
+.emc-page-heading p:last-child,.emc-report-tools-copy p{color:#53645e;margin:.5rem 0 0;max-width:48rem;}
+.emc-eyebrow{font-size:.76rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--emc-green-dark);margin:0 0 .4rem;}
+.emc-home{max-width:620px;margin:2rem auto;background:#fff;border:1px solid #dfe8e3;border-radius:1.25rem;padding:clamp(1.5rem,5vw,3rem);text-align:center;box-shadow:0 14px 40px rgba(17,54,42,.08);}
+.emc-home-logo{width:min(150px,40vw);height:auto;margin-bottom:1.25rem;}
+.emc-home h1{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;color:#183b32;margin:0;}
+.emc-home .emc-eyebrow{margin-top:.65rem;}
+.emc-home-intro{font-size:1.1rem;color:#53645e;margin:.75rem 0 1.5rem;}
+.emc-primary-action,.emc-secondary-action{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:48px;padding:.7rem 1rem;border-radius:.65rem;font-weight:700;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,transform .15s ease;}
+.emc-primary-action{background:var(--emc-green-dark);border:2px solid var(--emc-green-dark);color:#fff;}
+.emc-primary-action:hover{background:#104c39;border-color:#104c39;color:#fff;}
+.emc-secondary-action{background:#fff;border:2px solid #1c654e;color:#174e3d;}
+.emc-secondary-action:hover{background:#edf6f1;color:#123e31;}
+.emc-home .emc-primary-action,.emc-home .emc-secondary-action{width:100%;margin-top:.65rem;}
+.emc-home-help{font-size:.92rem;line-height:1.6;color:#53645e;margin:1.25rem auto 0;max-width:450px;}
+.emc-staff-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem 1.5rem;border-top:1px solid #e5ece8;margin-top:1.5rem;padding-top:1.25rem;}
+.emc-staff-links a,.emc-inline-link{font-weight:650;color:#174e3d;}
+.emc-dashboard{max-width:1100px;margin:0 auto;}
+.emc-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0 0 1.75rem;}
+.emc-stat-card{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-height:150px;padding:1.1rem;background:#fff;border:1px solid #dfe8e3;border-radius:.9rem;color:#183b32;text-decoration:none;box-shadow:0 5px 18px rgba(17,54,42,.05);}
+.emc-stat-card:hover{border-color:#43826b;transform:translateY(-2px);color:#123e31;}
+.emc-stat-card>span:first-child{color:#53645e;font-weight:650;}
+.emc-stat-card strong{font-size:2rem;line-height:1.1;}
+.emc-stat-link,.emc-card-link{display:flex;align-items:center;justify-content:space-between;margin-top:auto;font-size:.88rem;font-weight:700;color:#174e3d;}
+.emc-section-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;}
+.emc-link-section{min-width:0;background:#fff;border:1px solid #dfe8e3;border-radius:.9rem;padding:1.1rem;margin-bottom:1rem;}
+.emc-link-section h2{font-size:1.05rem;font-weight:750;color:#183b32;margin:0 0 .75rem;}
+.emc-section-title{display:flex;align-items:center;gap:.5rem;}
+.emc-link-section ul{list-style:none;padding:0;margin:0;}
+.emc-link-section li+li{border-top:1px solid #e9efec;}
+.emc-link-section li>a:not(.emc-inline-link){display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem .1rem;color:#174e3d;font-weight:600;text-decoration:none;}
+.emc-dashboard-link-label{display:inline-flex;align-items:center;gap:.55rem;}
+.emc-link-section li>a:hover{text-decoration:underline;}
+.emc-term-banner{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:#eef6f1;border-left:5px solid var(--emc-green);border-radius:.65rem;padding:1rem 1.2rem;margin-bottom:1.5rem;}
+.emc-term-banner>div{display:grid;gap:.2rem;}
+.emc-term-banner strong{font-size:1.05rem;color:#183b32;}
+.emc-lock-badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;background:#35463f;color:#fff;padding:.3rem .7rem;font-size:.82rem;font-weight:700;}
+.emc-term-help,.emc-empty-state{color:#53645e;}
+.emc-card-link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem;margin:0;padding:0;list-style:none;}
+.emc-card-link-grid>li{display:flex;flex-direction:column;gap:.75rem;min-width:0;padding:1rem;border:1px solid #dfe8e3;border-radius:.7rem;background:#fff;}
+.emc-card-link-grid>li>a:first-child{display:flex;flex-direction:column;gap:.45rem;flex:1;color:#183b32;text-decoration:none;}
+.emc-card-link-grid>li>a:first-child strong{font-size:1.05rem;}
+.emc-card-kicker{font-size:.82rem;color:#53645e;}
+.emc-password-panel{max-width:440px;margin:1.5rem 0;}
+.emc-password-panel summary{cursor:pointer;color:#174e3d;font-weight:700;}
+.emc-report-tools{display:flex;justify-content:space-between;align-items:flex-end;gap:1.25rem;flex-wrap:wrap;max-width:1100px;margin:auto;padding:1.1rem 1.25rem;background:#fff;border:1px solid #dfe8e3;border-radius:.9rem;box-shadow:0 5px 18px rgba(17,54,42,.05);}
+.emc-report-tools-copy{flex:1 1 300px;}
+.emc-report-tools-actions{display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap;}
+.emc-search{display:grid;gap:.35rem;}
+.emc-search label{font-size:.88rem;font-weight:700;color:#183b32;}
+.emc-search input{min-height:44px;min-width:min(280px,70vw);padding:.55rem .7rem;border:1px solid #73877e;border-radius:.55rem;}
+.emc-result-count{align-self:center;margin:0;color:#53645e;font-size:.85rem;}
+.emc-auth{max-width:980px;margin:clamp(1rem,5vh,3rem) auto;}
+.emc-auth-card{height:100%;border-radius:1rem;}
+.emc-auth-card .card-body{padding:clamp(1.25rem,4vw,2rem);}
+.emc-auth-title{font-size:clamp(1.55rem,4vw,2rem);font-weight:800;color:var(--emc-ink);margin:0;}
+.emc-auth-copy{color:var(--emc-muted);line-height:1.6;margin:.6rem 0 1.4rem;}
+.emc-auth-help{border-left:4px solid var(--emc-green);background:#eef6f1;color:#294a3d;border-radius:.5rem;padding:.9rem 1rem;margin-top:1.25rem;font-size:.94rem;line-height:1.55;}
+.emc-auth-help p:last-child{margin-bottom:0;}
+.emc-report-tools a:focus-visible,.emc-report-tools button:focus-visible,.emc-dashboard a:focus-visible,.emc-home a:focus-visible,.emc-password-panel summary:focus-visible,.emc-skip-link:focus-visible,body :is(a,button,input,summary):focus-visible{outline:3px solid #b45309;outline-offset:3px;}
+@media(max-width:850px){.emc-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.emc-section-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){
+  .emc-navbar .container{align-items:center;}
+  .emc-navbar .navbar-brand{font-size:.98rem;gap:.45rem;}
+  .emc-navbar .navbar-brand img{height:34px;}
+  .emc-nav-dashboard{margin-left:auto;padding:.45rem .55rem;}
+  .emc-nav-user{width:100%;justify-content:space-between;gap:.4rem;font-size:.9rem;margin:0;padding-top:.45rem;border-top:1px solid rgba(255,255,255,.2);}
+  main.container{padding-left:.9rem;padding-right:.9rem;}
+  .emc-stat-grid,.emc-section-grid{grid-template-columns:1fr;}
+  .emc-stat-card{min-height:125px;}
+  .emc-report-tools-actions,.emc-report-tools-actions>*{width:100%;}
+  .emc-search input{min-width:0;width:100%;}
+  .emc-print-button{width:100%;}
+  .btn,.form-control,.form-select{min-height:44px;}
+  .table-responsive{margin-right:-.2rem;margin-left:-.2rem;}
+  table{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;}
+  .table-responsive table{display:table;}
+  .card-body{padding:1rem;}
+}
+@media(prefers-reduced-motion:reduce){.emc-primary-action,.emc-secondary-action,.emc-stat-card{transition:none;}}

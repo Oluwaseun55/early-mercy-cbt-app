@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 350" role="img" aria-label="Early Mercy College crest">
+  <!-- Early Mercy College crest (vector recreation of the school's embroidery logo).
+       Colours: red #D92D2D, green #28A628, white. Replace this file with the official logo any time. -->
+  <!-- Outer white border and red ring -->
+  <circle cx="150" cy="150" r="146" fill="#fff" stroke="#d9d9d9" stroke-width="2"/>
+  <circle cx="150" cy="150" r="138" fill="#D92D2D"/>
+  <!-- Inner white disc -->
+  <circle cx="150" cy="150" r="88" fill="#fff" stroke="#e6e6e6" stroke-width="2"/>
+  <!-- Ring text -->
+  <defs>
+    <path id="topArc" d="M 46,150 A 104,104 0 0 1 254,150"/>
+    <path id="bottomArc" d="M 26,150 A 124,124 0 0 0 274,150"/>
+    <path id="ribbonArc" d="M 30,324 Q 150,296 270,324"/>
+  </defs>
+  <text font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="19" fill="#fff" letter-spacing="1">
+    <textPath href="#topArc" startOffset="50%" text-anchor="middle">EARLY MERCY COLLEGE</textPath>
+  </text>
+  <text font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="19" fill="#fff" letter-spacing="3">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">IBADAN</textPath>
+  </text>
+  <circle cx="36" cy="150" r="6" fill="#fff"/><circle cx="264" cy="150" r="6" fill="#fff"/>
+  <!-- Open green book -->
+  <g fill="#fff" stroke="#28A628" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150,138 Q122,120 92,130 L92,176 Q122,166 150,182 Z"/>
+    <path d="M150,138 Q178,120 208,130 L208,176 Q178,166 150,182 Z"/>
+  </g>
+  <g stroke="#28A628" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M104,144 Q124,138 142,148"/><path d="M104,156 Q124,150 142,160"/>
+    <path d="M196,144 Q176,138 158,148"/><path d="M196,156 Q176,150 158,160"/>
+  </g>
+  <!-- Green ribbon with motto -->
+  <path d="M10,322 L40,303 Q150,278 260,303 L290,322 L260,341 Q150,316 40,341 Z" fill="#28A628" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M10,322 L40,303 Q150,278 260,303 L290,322 L260,341 Q150,316 40,341 Z" fill="none" stroke="#d9d9d9" stroke-width="1"/>
+  <text font-family="Arial Narrow, Arial, sans-serif" font-weight="bold" font-size="15.5" fill="#fff" dy="3">
+    <textPath href="#ribbonArc" startOffset="50%" text-anchor="middle" textLength="200" lengthAdjust="spacingAndGlyphs">THE SURE MERCIES OF DAVID</textPath>
+  </text>
+</svg>
