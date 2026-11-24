@@ -71,6 +71,10 @@ class ImportController extends Controller
         $valid = session('import_students', []);
         if (!$valid) return redirect()->route('admin.import.students')->with('error', 'Nothing to import. Upload the file again.');
 
+        if (!set_time_limit(300)) {
+            throw new \RuntimeException('Unable to extend PHP execution time for the student import.');
+        }
+
         $slips = [];
         foreach ($valid as $v) {
             $id = $this->newLoginId();

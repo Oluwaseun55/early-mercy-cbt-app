@@ -42,7 +42,7 @@ The Docker image builds frontend assets with `npm ci` and `npm run build`, serve
    npm install react react-dom
    npm run build
    ```
-   If the app is served from a subdirectory, set `ASSET_URL` in `.env` to the app's public URL (for example, `http://localhost/early-mercy-cbt-app/public`) before building so dynamically loaded page assets use the correct path.
+   Do not set `ASSET_URL` to a machine-specific URL when building: Vite embeds it in dynamically loaded JavaScript, and other devices would try to load assets from that build machine. Remove any `ASSET_URL` entry from `.env` and rebuild if the built assets contain an old host or port.
 5. Configure `.env` with your MySQL database details. Create the database first, e.g. `early_mercy_cbt`.
 6. Run:
    ```bash
@@ -78,7 +78,7 @@ Change this password immediately before using real student data.
 - Admin > **CBT results and scores** lists attempts, objective marks, theory marks, combined CBT totals and completion status. Objective marks appear after the student completes the objective section; theory remains pending until marked.
 
 ## Important MVP limitations
-- Offline exam timing uses the student's device clock until progress synchronizes; device clock changes cannot be independently verified by the server. Test offline recovery before a real examination.
+- Offline exam timing uses the student's device clock until progress synchronizes; device clock changes cannot be independently verified by the server. Over plain HTTP, browsers do not enable the service worker for a LAN IP address, so an exam can continue while the device remains connected to the school Wi-Fi, but offline reload/recovery is not available. HTTPS is required for service-worker-based recovery. Test offline behavior before a real examination.
 - Random objective questions are selected once per student and persisted, so refreshing does not reshuffle them. Answer options are NOT yet shuffled (planned).
 - All students assigned to the same exam receive the same theory questions.
 - This package does not implement parent/teacher portals, printable PDF report cards, audit logs, advanced grading scales, or hardened exam proctoring.
@@ -88,10 +88,10 @@ Change this password immediately before using real student data.
 ## Running offline on the school network (XAMPP + Wi-Fi) - Early Mercy setup
 **Principle:** the main school computer is the server. Phones and PCs only need a browser and the school Wi-Fi - nothing installed on them.
 
-1. Install XAMPP (PHP 8.1 or newer) and Composer on the server PC. Do steps 1-4 of "Install" above WHILE the server has internet (Composer downloads need it). This is also the time to upload/prepare questions.
+1. Install XAMPP (PHP 8.1 or newer) on the server PC. If the app folder you transfer includes `vendor` and `public/build/manifest.json`, Composer and Node.js are not needed on that server; otherwise prepare those dependencies and assets before transferring the folder. Prepare/import questions while you have internet access if needed.
 2. Start Apache and MySQL in XAMPP. Use the server's `.env` DB settings (`DB_HOST=127.0.0.1`).
 3. Give the server PC a fixed IP in the router (DHCP reservation), e.g. `192.168.1.10`. Find it with `ipconfig`.
-4. Serve the app with XAMPP Apache (NOT `php artisan serve` - that serves one request at a time and will freeze with a full class). Put the project in `C:\xampp\htdocs\early-mercy-cbt`, paste `deploy/xampp-vhost.conf` into `httpd-vhosts.conf`, enable `Include conf/extra/httpd-vhosts.conf` in `httpd.conf`, restart Apache. Allow port 80 in Windows Firewall (Private network).
+4. Serve the app with XAMPP Apache (NOT `php artisan serve`). Put the project in `C:\project\htdocs\early-mercy-cbt-app`, paste `deploy/xampp-vhost.conf` into `C:\project\apache\conf\extra\httpd-vhosts.conf`, ensure `Include conf/extra/httpd-vhosts.conf` is enabled in `httpd.conf`, and restart Apache. Allow port 80 in Windows Firewall on the Private network.
 5. On any phone or PC connected to the school Wi-Fi open `http://192.168.1.10/student/login` (use your server's IP).
 6. **After setup, unplug the internet.** All pages, styles and exams are served from the server itself (Bootstrap is bundled in `public/vendor`; there are no CDN or online calls).
 7. Test with the router's internet cable removed before exam day.
@@ -117,14 +117,14 @@ Report card module (CA + exam, total, grade, print/PDF); bulk import of question
 
 
 ## Error-prevention checklist (read before exam day)
-1. XAMPP must have PHP 8.1+ (Laravel 10). Check at `http://localhost/dashboard`.
-2. Set `APP_DEBUG=false` and `APP_ENV=production` in `.env` so errors never show internals to students.
+1. XAMPP must have PHP 8.1+ (Laravel 10). Check at `http://localhost/dashboard`. The student CSV confirmation raises the PHP execution limit to 300 seconds; if the host disallows `set_time_limit`, increase `max_execution_time` in XAMPP's `php.ini` and restart Apache.
+2. Set `APP_DEBUG=false` and `APP_ENV=production` in `.env` so errors never show internals to students. If serving the LAN over plain HTTP, also set `SESSION_SECURE_COOKIE=false` so browsers send the login session cookie. This does not encrypt passwords or session traffic; use a trusted, password-protected school network, and set it to `true` when HTTPS is enabled.
 3. Change the admin password; reset students' default passwords if you created them manually.
 4. Make sure the class dropdown is populated (the seeder adds Primary 1 - SS 3).
 5. Create each exam, add AT LEAST as many objective questions as "objective count", and check that the question marks add up to the objective total.
 6. Publish the exam only on exam day.
 7. Test with 20+ devices on the Wi-Fi with the internet cable removed. Home routers often drop at 20-30 devices: use a router/access point rated for the class size, or several access points.
-8. Keep the server PC on a charger/UPS and disable sleep. Run `deploy/backup.bat` after each exam.
+8. Keep the server PC on a charger/UPS and disable sleep. Run `deploy/backup.bat` after each exam; it prompts for the MySQL root password and saves the dump under `storage/backups`.
 9. If a student's phone dies: they log in again and continue; the timer is fixed on the server and their answers were autosaved. If time already ran out, their saved answers are scored automatically.
 
 ## Design decisions (MVP vs agreed requirements)
@@ -134,6 +134,7 @@ Report card module (CA + exam, total, grade, print/PDF); bulk import of question
 
 ## CSV imports (work offline - the file is uploaded from the admin's own computer)
 - **Students:** Admin > Students > "Import from CSV". Columns: `name`, `class` (e.g. `JSS 1` or `SS 2 A`). Upload > preview (problems are marked red and skipped) > confirm. Login IDs and passwords are generated, then printable login slips appear. Passwords are only shown on that page (they are stored hashed), so print or save the slips at once; later you can only reset a password.
+- For a large student import on the school LAN, set `BCRYPT_ROUNDS=10` in `.env` before importing to reduce password-hashing time. This lowers the cost of newly created password hashes; existing hashes keep their original cost. Use the default 12 unless the performance tradeoff is needed, and keep the admin password strong.
 - **Objective questions:** Admin > Exams > Questions > "Import questions from CSV". Columns: `question, option_a, option_b, option_c, option_d, correct, mark`. Save from Excel as "CSV UTF-8".
 - **Theory questions:** Admin > Exams > Questions > "Import theory questions from CSV", or type them into the question form. CSV columns: `question, mark` (`mark` is optional and defaults to 0). Upload > preview > confirm. Students see the theory questions during the separate theory timer and write their answers on paper; the admin enters the marks afterward.
 - This is also the "upload questions while internet is available" step: prepare and import the question files, then work fully offline.

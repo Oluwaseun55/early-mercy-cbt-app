@@ -43,6 +43,30 @@ class StudentAccountProvisioningTest extends TestCase
         $this->assertTrue(Hash::check($temporaryPassword, $student->password));
     }
 
+    public function test_student_csv_confirmation_extends_the_execution_limit(): void
+    {
+        $class = SchoolClass::create(['name' => 'JSS 1']);
+        $previousLimit = (int) ini_get('max_execution_time');
+
+        try {
+            set_time_limit(30);
+
+            $this->withSession([
+                'admin_id' => 1,
+                'import_students' => [
+                    ['name' => 'CSV Student', 'class_id' => $class->id],
+                ],
+            ])->post(route('admin.import.students.confirm'))
+                ->assertRedirect(route('admin.import.slips'))
+                ->assertSessionHas('success', '1 students imported.');
+
+            $this->assertSame(300, (int) ini_get('max_execution_time'));
+            $this->assertDatabaseHas('students', ['name' => 'CSV Student']);
+        } finally {
+            set_time_limit($previousLimit);
+        }
+    }
+
     public function test_unregistered_students_cannot_self_register_or_log_in(): void
     {
         config(['school.self_registration' => false]);
