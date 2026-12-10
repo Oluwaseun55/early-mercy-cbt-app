@@ -42,10 +42,21 @@ class TeacherController extends Controller
     public function dashboard()
     {
         $t = Teacher::findOrFail(session('teacher_id'));
+        $sheets = $t->sheets()->map(function ($pair) {
+            $readyAttempts = Attempt::whereHas('exam', function ($query) use ($pair) {
+                $query->where('school_class_id', $pair['class']->id)
+                    ->where('subject_id', $pair['subject']->id);
+            })->whereIn('student_id', $pair['class']->students()->pluck('id'))
+                ->where('status', '!=', 'objective')
+                ->count();
+            $pair['readyAttemptCount'] = $readyAttempts;
+            $pair['studentCount'] = $pair['class']->students()->count();
+            return $pair;
+        });
         return view('teacher.dashboard', [
             'teacher' => $t,
             'term' => Term::where('is_current', true)->first(),
-            'sheets' => $t->sheets(),
+            'sheets' => $sheets,
             'headOf' => $t->classesAsClassTeacher()->get(),
         ]);
     }
@@ -97,6 +108,16 @@ class TeacherController extends Controller
         return [$t, Term::where('is_current', true)->first()];
     }
 
+    private function equivalentSubjectIds(Subject $subject): array
+    {
+        $name = strtolower(trim(preg_replace('/\s+/', ' ', $subject->name)));
+        $aliases = ['english', 'english language'];
+        if (in_array($name, $aliases, true)) {
+            return Subject::whereIn('name', ['English', 'English Language'])->pluck('id')->all();
+        }
+        return [$subject->id];
+    }
+
     public function sheet(SchoolClass $schoolClass, Subject $subject)
     {
         return $this->showSheet($schoolClass, $subject, false);
@@ -111,13 +132,39 @@ class TeacherController extends Controller
     {
         [$t, $term] = $this->guard($schoolClass, $subject, $isAdmin);
         $students = $schoolClass->students()->orderBy('name')->get();
-        $scores = $term ? Score::where('term_id', $term->id)->where('subject_id', $subject->id)->whereIn('student_id', $students->pluck('id'))->get()->keyBy('student_id') : collect();
+        $equivalentSubjectIds = $this->equivalentSubjectIds($subject);
+        $scores = $term ? Score::where('term_id', $term->id)->whereIn('subject_id', $equivalentSubjectIds)->whereIn('student_id', $students->pluck('id'))->get()->keyBy('student_id') : collect();
+        $equivalentSubjectIds = $this->equivalentSubjectIds($subject);
+        $cbtExams = Exam::where('school_class_id', $schoolClass->id)
+            ->whereIn('subject_id', $equivalentSubjectIds)
+            ->orderByDesc('created_at')
+            ->get();
+        $attemptsByExam = [];
+        foreach ($cbtExams as $exam) {
+            $attemptsByExam[$exam->id] = Attempt::with('student')
+                ->where('exam_id', $exam->id)
+                ->whereIn('student_id', $students->pluck('id'))
+                ->get()
+                ->sortBy(fn (Attempt $attempt) => $attempt->student->name)
+                ->values();
+        }
+        $latestCbtExam = $cbtExams->first();
+        $latestCbtAttempts = $latestCbtExam
+            ? Attempt::with('student')
+                ->where('exam_id', $latestCbtExam->id)
+                ->whereIn('student_id', $students->pluck('id'))
+                ->get()
+                ->keyBy('student_id')
+            : collect();
         return view('teacher.sheet', [
             'class' => $schoolClass, 'subject' => $subject, 'term' => $term, 'students' => $students, 'scores' => $scores,
             'cfg' => School::settings($schoolClass),
             'who' => $isAdmin ? 'admin' : 'teacher',
             // CBT exams for this class+subject that can feed the exam column
-            'cbtExams' => Exam::where('school_class_id', $schoolClass->id)->where('subject_id', $subject->id)->get(),
+            'cbtExams' => $cbtExams,
+            'attemptsByExam' => $attemptsByExam,
+            'latestCbtExam' => $latestCbtExam,
+            'latestCbtAttempts' => $latestCbtAttempts,
         ]);
     }
 
@@ -429,16 +476,29 @@ class TeacherController extends Controller
         if (!$r->filled('exam_id')) return null;
 
         return Exam::where('school_class_id', $schoolClass->id)
-            ->where('subject_id', $subject->id)
+            ->whereIn('subject_id', $this->equivalentSubjectIds($subject))
             ->findOrFail($r->input('exam_id'));
     }
 
     private function scaledCbtScore(Exam $exam, SchoolClass $schoolClass, Attempt $attempt, ?float $theoryScore): float
     {
-        $outOf = (float) $exam->objective_total + (float) $exam->theory_total;
-        $raw = (float) $attempt->objective_score + (float) ($theoryScore ?? 0);
+        $objectiveTotal = (float) $exam->objective_total;
+        $theoryTotal = (float) $exam->theory_total;
 
-        return round(min($raw / $outOf, 1) * School::settings($schoolClass)['exam_max'], 1);
+        if ($theoryTotal > 0) {
+            $cbt = $objectiveTotal > 0
+                ? min((float) $attempt->objective_score / $objectiveTotal, 1) * 30
+                : 0;
+            $theory = $theoryScore !== null
+                ? min($theoryScore / $theoryTotal, 1) * 40
+                : 0;
+            return round($cbt + $theory, 1);
+        }
+
+        $cbt = $objectiveTotal > 0
+            ? min((float) $attempt->objective_score / $objectiveTotal, 1) * 70
+            : 0;
+        return round($cbt, 1);
     }
 
     public function saveSheet(Request $r, SchoolClass $schoolClass, Subject $subject)
@@ -462,6 +522,12 @@ class TeacherController extends Controller
         $max = collect($cfg['parts'])->pluck('max', 'key')->all() + ['exam' => $cfg['exam_max']];
         $studentIds = $schoolClass->students()->pluck('id')->all();
         $existing = Score::where('term_id', $term->id)->where('subject_id', $subject->id)->get()->keyBy('student_id');
+        $equivalentSubjectIds = $this->equivalentSubjectIds($subject);
+        $latestExam = Exam::where('school_class_id', $schoolClass->id)
+            ->whereIn('subject_id', $equivalentSubjectIds)
+            ->orderByDesc('created_at')
+            ->first();
+        $cbtUpdates = [];
 
         // 1) Validate EVERYTHING first; save nothing if there is any mistake
         $clean = []; $errors = [];
@@ -477,15 +543,68 @@ class TeacherController extends Controller
                 }
                 $clean[(int) $sid][$field] = round((float) $v, 2);
             }
+
+            if ($latestExam) {
+                $attempt = Attempt::where('exam_id', $latestExam->id)
+                    ->where('student_id', (int) $sid)
+                    ->where('status', '!=', 'objective')
+                    ->first();
+                if ($attempt) {
+                    $objective = trim((string) ($fields['cbt_objective'] ?? ''));
+                    $theory = trim((string) ($fields['cbt_theory'] ?? ''));
+                    $row = [];
+
+                    if ($objective !== '') {
+                        if (!is_numeric($objective) || (float) $objective < 0 || (float) $objective > (float) $latestExam->objective_total) {
+                            $errors[] = (Student::find($sid)->name ?? 'Student') . ': CBT objective must be between 0 and ' . $latestExam->objective_total . '.';
+                        } else {
+                            $row['objective_score'] = round((float) $objective, 2);
+                        }
+                    }
+                    if ((float) $latestExam->theory_total > 0 && $theory !== '') {
+                        if (!is_numeric($theory) || (float) $theory < 0 || (float) $theory > (float) $latestExam->theory_total) {
+                            $errors[] = (Student::find($sid)->name ?? 'Student') . ': Theory must be between 0 and ' . $latestExam->theory_total . '.';
+                        } else {
+                            $row['theory_score'] = round((float) $theory, 2);
+                        }
+                    }
+
+                    if ($row) {
+                        $row['status'] = 'completed';
+                        $updatedObjective = (float) ($row['objective_score'] ?? $attempt->objective_score);
+                        $updatedTheory = (float) ($row['theory_score'] ?? $attempt->theory_score);
+                        $cbt = (float) $latestExam->objective_total > 0
+                            ? min($updatedObjective / (float) $latestExam->objective_total, 1) * 30
+                            : 0;
+                        $theoryReady = (float) $latestExam->theory_total <= 0
+                            || $updatedTheory > 0
+                            || $attempt->theory_score !== null
+                            || array_key_exists('theory_score', $row);
+                        if ($theoryReady) {
+                            $scaledExam = (float) $latestExam->theory_total > 0
+                                ? $cbt + min($updatedTheory / (float) $latestExam->theory_total, 1) * 40
+                                : round(min($updatedObjective / (float) $latestExam->objective_total, 1) * 70, 1);
+                            $clean[(int) $sid]['exam'] = round($scaledExam, 1);
+                        }
+                        $cbtUpdates[$attempt->id] = $row;
+                    }
+                }
+            }
         }
         if ($errors) return back()->withInput()->with('error', 'Nothing saved. ' . implode(' ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' ...' : ''));
 
         // 2) Save all rows together (all-or-nothing)
-        DB::transaction(function () use ($clean, $existing, $term, $subject) {
+        $equivalentSubjectIds = $this->equivalentSubjectIds($subject);
+        DB::transaction(function () use ($clean, $existing, $term, $subject, $equivalentSubjectIds, $cbtUpdates) {
             foreach ($clean as $sid => $vals) {
                 $hasAny = count(array_filter($vals, fn ($x) => $x !== null)) > 0;
                 if (!$hasAny && !isset($existing[$sid])) continue; // nothing typed and nothing stored
-                Score::updateOrCreate(['student_id' => $sid, 'subject_id' => $subject->id, 'term_id' => $term->id], $vals + ['ca1' => null, 'ca2' => null, 'ca3' => null, 'exam' => null]);
+                foreach ($equivalentSubjectIds as $subjectId) {
+                    Score::updateOrCreate(['student_id' => $sid, 'subject_id' => $subjectId, 'term_id' => $term->id], $vals + ['ca1' => null, 'ca2' => null, 'ca3' => null, 'exam' => null]);
+                }
+            }
+            foreach ($cbtUpdates as $attemptId => $row) {
+                Attempt::whereKey($attemptId)->update($row);
             }
         });
         return back()->with('success', 'Marks saved.');
@@ -504,13 +623,91 @@ class TeacherController extends Controller
         return $this->copyCbtScores($r, $schoolClass, $subject, true);
     }
 
+    public function saveCbtTheory(Request $r, SchoolClass $schoolClass, Subject $subject, Exam $exam)
+    {
+        $this->guard($schoolClass, $subject, false);
+        return $this->storeCbtTheory($r, $schoolClass, $subject, $exam);
+    }
+
+    public function adminSaveCbtTheory(Request $r, SchoolClass $schoolClass, Subject $subject, Exam $exam)
+    {
+        $this->guard($schoolClass, $subject, true);
+        return $this->storeCbtTheory($r, $schoolClass, $subject, $exam);
+    }
+
+    private function storeCbtTheory(Request $r, SchoolClass $schoolClass, Subject $subject, Exam $exam)
+    {
+        $term = Term::where('is_current', true)->first();
+        if (!$term) return back()->with('error', 'No current term is set.');
+        if ($term->is_locked) return back()->with('error', 'This term is locked.');
+
+        abort_unless(
+            $exam->school_class_id === $schoolClass->id
+            && in_array($exam->subject_id, $this->equivalentSubjectIds($subject), true),
+            404
+        );
+
+        $studentIds = $schoolClass->students()->pluck('id')->all();
+        $updates = [];
+        $errors = [];
+        $attemptIds = array_unique(array_merge(
+            array_map('intval', array_keys((array) $r->input('scores', []))),
+            array_map('intval', array_keys((array) $r->input('objective_scores', [])))
+        ));
+
+        foreach ($attemptIds as $attemptId) {
+            $attempt = Attempt::where('exam_id', $exam->id)
+                ->whereIn('student_id', $studentIds)
+                ->find($attemptId);
+            if (!$attempt) continue;
+            if ($attempt->status === 'objective') continue;
+
+            $row = [];
+            $objectiveValues = (array) $r->input('objective_scores', []);
+            $theoryValues = (array) $r->input('scores', []);
+
+            $objectiveValue = trim((string) ($objectiveValues[$attemptId] ?? ''));
+            if ($objectiveValue !== '') {
+                if (!is_numeric($objectiveValue) || (float) $objectiveValue < 0 || (float) $objectiveValue > (float) $exam->objective_total) {
+                    $errors[] = $attempt->student->name.' objective mark must be between 0 and '.$exam->objective_total.'.';
+                } else {
+                    $row['objective_score'] = round((float) $objectiveValue, 2);
+                }
+            }
+
+            $theoryValue = trim((string) ($theoryValues[$attemptId] ?? ''));
+            if ($theoryValue !== '') {
+                if (!is_numeric($theoryValue) || (float) $theoryValue < 0 || (float) $theoryValue > (float) $exam->theory_total) {
+                    $errors[] = $attempt->student->name.' theory mark must be between 0 and '.$exam->theory_total.'.';
+                } else {
+                    $row['theory_score'] = round((float) $theoryValue, 2);
+                }
+            }
+
+            if ($row) $updates[$attempt->id] = $row;
+        }
+        if ($errors) return back()->withInput()->with('error', 'Nothing saved. '.implode(' ', $errors));
+
+        DB::transaction(function () use ($updates) {
+            foreach ($updates as $attemptId => $row) {
+                $row['status'] = 'completed';
+                Attempt::whereKey($attemptId)->update($row);
+            }
+        });
+
+        return back()->with('success', 'Objective and theory marks saved. The CBT and Exam totals are updated.');
+    }
+
     private function copyCbtScores(Request $r, SchoolClass $schoolClass, Subject $subject, bool $isAdmin)
     {
         [$t, $term] = $this->guard($schoolClass, $subject, $isAdmin);
         if (!$term) return back()->with('error', 'No current term is set.');
         if ($term->is_locked) return back()->with('error', 'This term is locked.');
 
-        $exam = Exam::where('id', $r->input('exam_id'))->where('school_class_id', $schoolClass->id)->where('subject_id', $subject->id)->firstOrFail();
+        $exam = Exam::where('id', $r->input('exam_id'))
+            ->where('school_class_id', $schoolClass->id)
+            ->whereIn('subject_id', $this->equivalentSubjectIds($subject))
+            ->firstOrFail();
         if ((float) $exam->objective_total + (float) $exam->theory_total <= 0) return back()->with('error', 'That exam has no total marks.');
         $done = 0; $skipped = 0;
         foreach (Attempt::where('exam_id', $exam->id)->get() as $a) {
@@ -518,7 +715,9 @@ class TeacherController extends Controller
             $ready = $exam->theory_total > 0 ? $a->theory_score !== null : $a->status !== 'objective';
             if (!$ready) { $skipped++; continue; }
             $scaled = $this->scaledCbtScore($exam, $schoolClass, $a, $a->theory_score === null ? null : (float) $a->theory_score);
-            Score::updateOrCreate(['student_id' => $a->student_id, 'subject_id' => $subject->id, 'term_id' => $term->id], ['exam' => $scaled]);
+            foreach ($this->equivalentSubjectIds($subject) as $subjectId) {
+                Score::updateOrCreate(['student_id' => $a->student_id, 'subject_id' => $subjectId, 'term_id' => $term->id], ['exam' => $scaled]);
+            }
             $done++;
         }
         return back()->with('success', "Exam column filled from CBT for $done students." . ($skipped ? " $skipped students are not finished yet (theory marks missing)." : ''));

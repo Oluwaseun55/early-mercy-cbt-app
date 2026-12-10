@@ -17,6 +17,15 @@ class Csv
         $handle = fopen($path, 'r');
         $header = null;
         $rows = [];
+        $raw = file_get_contents($path);
+        $encoding = mb_detect_encoding($raw, ['UTF-8', 'Windows-1252', 'ISO-8859-1'], true) ?: 'UTF-8';
+        $normalized = mb_convert_encoding($raw, 'UTF-8', $encoding);
+        $normalized = preg_replace('/^\xEF\xBB\xBF/', '', $normalized);
+        $stream = fopen('php://temp', 'r+');
+        fwrite($stream, $normalized);
+        rewind($stream);
+        fclose($handle);
+        $handle = $stream;
 
         while (($line = fgetcsv($handle)) !== false) {
             // Skip completely empty lines

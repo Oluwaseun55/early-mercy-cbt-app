@@ -7,6 +7,8 @@ use App\Models\SchoolClass;
 use App\Models\Subject;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\UploadedFile;
+use App\Support\Csv;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class TheoryQuestionImportTest extends TestCase
@@ -66,6 +68,23 @@ class TheoryQuestionImportTest extends TestCase
             'question' => 'Name two uses of water.',
             'mark' => 0,
         ]);
+    }
+
+    public function test_csv_reader_converts_windows_encoded_text_to_utf8(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'csv');
+        file_put_contents($path, mb_convert_encoding(
+            "question,mark\n\"Genesis 2:10–14 — Pishon and Gihon\",5\n",
+            'Windows-1252',
+            'UTF-8'
+        ));
+
+        $data = Csv::read($path);
+        unlink($path);
+
+        $this->assertSame('question', $data['header'][0]);
+        $this->assertStringContainsString('Pishon and Gihon', $data['rows'][0]['question']);
+        $this->assertStringContainsString('–', $data['rows'][0]['question']);
     }
 
     public function test_theory_question_template_is_downloadable(): void

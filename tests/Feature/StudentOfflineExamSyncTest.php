@@ -196,6 +196,7 @@ class StudentOfflineExamSyncTest extends TestCase
             ->assertOk()
             ->assertViewIs('student.objective')
             ->assertSee('Explain how plants grow.')
+            ->assertSee('data-exam-in-progress="true"', false)
             ->assertSee('offline-sync');
     }
 }

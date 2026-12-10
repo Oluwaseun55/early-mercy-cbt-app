@@ -39,7 +39,7 @@
       @csrf
       @if($cbtExam)<input type="hidden" name="exam_id" value="{{ $cbtExam->id }}">@endif
       <input class="form-control" style="max-width:380px" type="file" name="file" accept=".csv,.txt" required>
-      <button class="btn btn-primary">{{ $cbtExam ? 'Preview CA and theory marks' : 'Preview marks' }}</button>
+      <button class="btn btn-primary">{{ $cbtExam ? 'Next: preview CA and theory marks' : 'Next: preview marks' }}</button>
     </form>
     <p class="text-muted small mt-2 mb-0">Save as CSV UTF-8. Review the preview before confirming; an invalid row prevents the whole file from being imported.</p>
   </div>

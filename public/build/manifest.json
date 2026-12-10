@@ -1,6 +1,6 @@
 {
-  "_Icon-Coc4qGcW.js": {
-    "file": "assets/Icon-Coc4qGcW.js",
+  "_Icon-CCDgmpML.js": {
+    "file": "assets/Icon-CCDgmpML.js",
     "name": "Icon",
     "imports": [
       "resources/js/app.js"
@@ -13,7 +13,7 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CyaNXy-n.js",
+    "file": "assets/app-C2osME_y.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -25,43 +25,43 @@
     ]
   },
   "resources/js/pages/AdminDashboard.jsx": {
-    "file": "assets/AdminDashboard-D6qhotz-.js",
+    "file": "assets/AdminDashboard-UH__ZCoP.js",
     "name": "AdminDashboard",
     "src": "resources/js/pages/AdminDashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_Icon-Coc4qGcW.js"
+      "_Icon-CCDgmpML.js"
     ]
   },
   "resources/js/pages/HomePage.jsx": {
-    "file": "assets/HomePage-C-7YZVul.js",
+    "file": "assets/HomePage-p0SiuSW7.js",
     "name": "HomePage",
     "src": "resources/js/pages/HomePage.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_Icon-Coc4qGcW.js"
+      "_Icon-CCDgmpML.js"
     ]
   },
   "resources/js/pages/ReportCardsTools.jsx": {
-    "file": "assets/ReportCardsTools-kFTcXdnC.js",
+    "file": "assets/ReportCardsTools-BrVteWsA.js",
     "name": "ReportCardsTools",
     "src": "resources/js/pages/ReportCardsTools.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_Icon-Coc4qGcW.js"
+      "_Icon-CCDgmpML.js"
     ]
   },
   "resources/js/pages/TeacherDashboard.jsx": {
-    "file": "assets/TeacherDashboard-DHdS_aM8.js",
+    "file": "assets/TeacherDashboard-CS1JoPDC.js",
     "name": "TeacherDashboard",
     "src": "resources/js/pages/TeacherDashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_Icon-Coc4qGcW.js"
+      "_Icon-CCDgmpML.js"
     ]
   },
   "resources/js/student-login-qr.js": {

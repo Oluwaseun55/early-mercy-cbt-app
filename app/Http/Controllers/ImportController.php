@@ -147,7 +147,16 @@ class ImportController extends Controller
     {
         $valid = session('import_questions_' . $exam->id, []);
         if (!$valid) return redirect()->route('admin.import.questions', $exam)->with('error', 'Nothing to import. Upload the file again.');
-        foreach ($valid as $q) $exam->objectiveQuestions()->create($q);
+        DB::transaction(function () use ($exam, $valid) {
+            foreach ($valid as $q) {
+                $q['question'] = mb_convert_encoding((string) $q['question'], 'UTF-8', 'UTF-8');
+                $q['option_a'] = mb_convert_encoding((string) $q['option_a'], 'UTF-8', 'UTF-8');
+                $q['option_b'] = mb_convert_encoding((string) $q['option_b'], 'UTF-8', 'UTF-8');
+                $q['option_c'] = mb_convert_encoding((string) $q['option_c'], 'UTF-8', 'UTF-8');
+                $q['option_d'] = mb_convert_encoding((string) $q['option_d'], 'UTF-8', 'UTF-8');
+                $exam->objectiveQuestions()->create($q);
+            }
+        });
         session()->forget('import_questions_' . $exam->id);
         return redirect()->route('admin.questions', $exam)->with('success', count($valid) . ' questions imported.');
     }

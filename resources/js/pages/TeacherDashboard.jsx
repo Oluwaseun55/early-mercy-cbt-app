@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import Icon from '../Icon.jsx';
 
 function PageHeading({ title, description, iconSprite }) {
@@ -12,6 +12,10 @@ function PageHeading({ title, description, iconSprite }) {
 }
 
 export default function TeacherDashboard({ name, term, locked, sheets, classes, iconSprite }) {
+    useEffect(() => {
+        const timer = window.setInterval(() => window.location.reload(), 30000);
+        return () => window.clearInterval(timer);
+    }, []);
     return (
         <div className="emc-dashboard">
             <PageHeading title={`Welcome, ${name}`} description="Open a mark sheet or continue to your class reports." iconSprite={iconSprite} />
@@ -32,6 +36,11 @@ export default function TeacherDashboard({ name, term, locked, sheets, classes, 
                                 <a href={sheet.href}>
                                     <span className="emc-card-kicker">{sheet.className}</span>
                                     <strong>{sheet.subject}</strong>
+                                    <span className="emc-card-kicker">
+                                        {sheet.readyAttemptCount
+                                            ? `${sheet.readyAttemptCount} CBT ${sheet.readyAttemptCount === 1 ? 'mark' : 'marks'} ready`
+                                            : 'No completed CBT marks yet'}
+                                    </span>
                                     <span className="emc-card-link">Open mark sheet <Icon name="arrow-right" sprite={iconSprite} /></span>
                                 </a>
                             </li>
@@ -48,9 +57,11 @@ export default function TeacherDashboard({ name, term, locked, sheets, classes, 
                                 <a href={schoolClass.resultsUrl}>
                                     <span className="emc-card-kicker">Class results and report cards</span>
                                     <strong>{schoolClass.label}</strong>
+                                    <span className="emc-card-kicker">{schoolClass.studentCount} {schoolClass.studentCount === 1 ? 'student' : 'students'}</span>
                                     <span className="emc-card-link">View results <Icon name="arrow-right" sprite={iconSprite} /></span>
                                 </a>
                                 <a className="emc-inline-link emc-icon-label" href={schoolClass.studentsUrl}><Icon name="users" sprite={iconSprite} />Manage student logins</a>
+                                <a className="emc-inline-link emc-icon-label" href={schoolClass.remarksUrl}><Icon name="clipboard-list" sprite={iconSprite} />Attendance and comments</a>
                             </li>
                         ))}
                     </ul>

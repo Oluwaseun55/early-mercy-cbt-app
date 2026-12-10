@@ -2,12 +2,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Models\{Exam, ObjectiveQuestion, TheoryQuestion, SchoolClass, Subject};
 
 /**
  * Edit / delete / publish for exams and their questions.
- * SAFETY RULE: once a student has started an exam ("attempts" exist) anything that would change
- * how existing students were marked is locked (correct answer, mark, deleting questions/exam).
+ * Objective questions used by attempts are versioned or archived to preserve historical results.
  */
 class ExamManageController extends Controller
 {
@@ -18,7 +18,7 @@ class ExamManageController extends Controller
     {
         if (!$exam->is_published) {
             // Cannot publish an exam that would crash when a student starts it
-            $have = $exam->objectiveQuestions()->count();
+            $have = $exam->objectiveQuestions()->where('is_active', true)->count();
             if ($have < $exam->objective_count) {
                 return back()->with('error', "Cannot publish: needs {$exam->objective_count} objective questions but only $have exist.");
             }
@@ -31,8 +31,8 @@ class ExamManageController extends Controller
     {
         return view('admin.exam-edit', [
             'exam' => $exam,
-            'classes' => SchoolClass::all(),
-            'subjects' => Subject::all(),
+            'classes' => SchoolClass::with('subjects')->get(),
+            'subjects' => Subject::orderBy('name')->get(),
             'locked' => $exam->attempts()->exists(), // true = students already started
         ]);
     }
@@ -54,6 +54,8 @@ class ExamManageController extends Controller
             unset($d['school_class_id'], $d['subject_id'], $d['objective_count']);
         }
         $exam->update($d);
+        // Make sure the class offers this exam's subject, so mark sheets and the CBT score import can find it
+        $exam->schoolClass->subjects()->syncWithoutDetaching([$exam->subject_id]);
         return redirect()->route('admin.exams')->with('success', 'Exam updated.');
     }
 
@@ -78,22 +80,53 @@ class ExamManageController extends Controller
         $d = $r->validate([
             'question' => 'required', 'option_a' => 'required', 'option_b' => 'required',
             'option_c' => 'required', 'option_d' => 'required',
-            'correct_option' => 'sometimes|required|in:A,B,C,D', 'mark' => 'required|numeric|min:0.1',
+            'correct_option' => 'required|in:A,B,C,D', 'mark' => 'required|numeric|min:0.1',
         ]);
-        // After students started: typo fixes in text are fine, but the answer key and mark are frozen
-        if ($question->exam->attempts()->exists()) unset($d['correct_option'], $d['mark']);
-        $question->update($d);
-        return redirect()->route('admin.questions', $question->exam_id)->with('success', 'Question updated.');
+
+        $versioned = DB::transaction(function () use ($question, $d) {
+            if (!$this->hasAttemptsUsingQuestion($question)) {
+                $question->update($d);
+                return false;
+            }
+
+            $question->update(['is_active' => false]);
+            $question->exam->objectiveQuestions()->create($d);
+            return true;
+        });
+
+        $message = $versioned
+            ? 'Question updated for future attempts. Existing attempts keep their original question and score.'
+            : 'Question updated.';
+
+        return redirect()->route('admin.questions', $question->exam_id)->with('success', $message);
     }
 
     public function deleteObjective(ObjectiveQuestion $question)
     {
-        if ($question->exam->attempts()->exists()) {
-            return back()->with('error', 'Students have already taken this exam, so questions cannot be deleted.');
+        if ($this->hasAttemptsUsingQuestion($question)) {
+            $question->update(['is_active' => false]);
+            $message = 'Question removed from future attempts. Existing attempts and results are preserved.';
+        } else {
+            $question->delete();
+            $message = 'Question deleted.';
         }
+
         $examId = $question->exam_id;
-        $question->delete();
-        return redirect()->route('admin.questions', $examId)->with('success', 'Question deleted.');
+        return redirect()->route('admin.questions', $examId)->with('success', $message);
+    }
+
+    public function restoreObjective(ObjectiveQuestion $question)
+    {
+        $question->update(['is_active' => true]);
+        return redirect()->route('admin.questions', $question->exam_id)->with('success', 'Question restored for future attempts.');
+    }
+
+    private function hasAttemptsUsingQuestion(ObjectiveQuestion $question): bool
+    {
+        return $question->exam->attempts()
+            ->get(['objective_question_ids'])
+            ->contains(fn ($attempt) => collect($attempt->objective_question_ids ?? [])
+                ->contains(fn ($id) => (int) $id === (int) $question->id));
     }
 
     /* ------------------------------------------------------------ THEORY QUESTIONS (no scoring impact, always editable) */

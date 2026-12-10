@@ -20,12 +20,20 @@ class ReportController extends Controller
     private function allowedClasses()
     {
         if (session('admin_id')) return SchoolClass::orderBy('name')->get();
-        return Teacher::findOrFail(session('teacher_id'))->classesAsClassTeacher()->orderBy('name')->get();
+        $teacher = Teacher::findOrFail(session('teacher_id'));
+        return $teacher->classesAsClassTeacher()->withCount('students')->orderBy('name')->get();
     }
 
     private function authorizeClass(SchoolClass $c): void
     {
         abort_unless($this->allowedClasses()->contains('id', $c->id), 403, 'Only the class teacher or administrator can open this.');
+    }
+
+    private function authorizeClassManagement(SchoolClass $c): void
+    {
+        if (session('admin_id')) return;
+        $teacher = Teacher::findOrFail(session('teacher_id'));
+        abort_unless($teacher->isClassTeacherOf($c->id), 403, 'Only the class teacher or administrator can change class comments and ratings.');
     }
 
     // Selected term: ?term_id=, otherwise the current term, otherwise the newest
@@ -75,6 +83,9 @@ class ReportController extends Controller
     public function broadsheet(Request $r)
     {
         $classes = $this->allowedClasses();
+        if (!session('admin_id')) {
+            abort_if($classes->isEmpty(), 403, 'Only the class teacher or administrator can open class report cards.');
+        }
         $class = $r->filled('class_id') ? $classes->firstWhere('id', (int) $r->class_id) : null;
         $term = $this->pickTerm($r);
         $data = ($class && $term) ? $this->compute($class, $term) : null;
@@ -86,6 +97,10 @@ class ReportController extends Controller
     {
         $classes = $this->allowedClasses();
         $class = $r->filled('class_id') ? $classes->firstWhere('id', (int) $r->class_id) : null;
+        if (!session('admin_id')) {
+            abort_if($classes->isEmpty(), 403, 'Only the class teacher or administrator can open attendance and comments.');
+            abort_unless($class && $classes->contains('id', $class->id), 403, 'Only the class teacher or administrator can open attendance and comments.');
+        }
         $term = $this->pickTerm($r);
         $data = ($class && $term) ? $this->compute($class, $term) : null;
         return view('report.remarks', ['who' => $this->who(), 'classes' => $classes, 'class' => $class, 'terms' => Term::orderByDesc('id')->get(),
@@ -96,6 +111,7 @@ class ReportController extends Controller
     {
         $class = SchoolClass::findOrFail($r->class_id);
         $this->authorizeClass($class);
+        $this->authorizeClassManagement($class);
         $term = Term::findOrFail($r->term_id);
         if ($term->is_locked) return back()->with('error', 'This term is locked.');
 
@@ -134,6 +150,7 @@ class ReportController extends Controller
     public function ratings(Request $r, Student $student)
     {
         $class = $student->schoolClass; $this->authorizeClass($class);
+        $this->authorizeClassManagement($class);
         $term = $this->pickTerm($r); abort_unless($term, 404);
         $rem = TermRemark::where('student_id', $student->id)->where('term_id', $term->id)->first();
         return view('report.ratings', ['who' => $this->who(), 'student' => $student, 'class' => $class, 'term' => $term,
@@ -143,6 +160,7 @@ class ReportController extends Controller
     public function saveRatings(Request $r, Student $student)
     {
         $this->authorizeClass($student->schoolClass);
+        $this->authorizeClassManagement($student->schoolClass);
         $term = Term::findOrFail($r->term_id);
         if ($term->is_locked) return back()->with('error', 'This term is locked.');
         $clean = [];
@@ -158,6 +176,7 @@ class ReportController extends Controller
     public function defaultRatings(Request $r)
     {
         $class = SchoolClass::findOrFail($r->class_id); $this->authorizeClass($class);
+        $this->authorizeClassManagement($class);
         $term = Term::findOrFail($r->term_id);
         if ($term->is_locked) return back()->with('error', 'This term is locked.');
         $value = max(1, min(5, (int) $r->input('value', 4)));
@@ -175,6 +194,7 @@ class ReportController extends Controller
     {
         $class = SchoolClass::findOrFail($r->class_id);
         $this->authorizeClass($class);
+        $this->authorizeClassManagement($class);
         $term = $this->pickTerm($r);
         abort_unless($term, 404, 'No term found.');
         $data = $this->compute($class, $term);
@@ -189,6 +209,7 @@ class ReportController extends Controller
     {
         $class = $student->schoolClass;
         $this->authorizeClass($class);
+        $this->authorizeClassManagement($class);
         $term = $this->pickTerm($r);
         abort_unless($term, 404, 'No term found.');
         $data = $this->compute($class, $term);

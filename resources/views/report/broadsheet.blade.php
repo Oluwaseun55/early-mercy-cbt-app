@@ -21,6 +21,12 @@
 @if($terms->isEmpty())<div class="alert alert-warning">No term exists yet. The administrator must add one (Terms page).</div>@endif
 
 @if($data && $res)
+  @if($class)
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <h4 class="mb-0">{{ $class->label() }}</h4>
+      <span class="badge bg-secondary">{{ $data['students']->count() }} {{ $data['students']->count() === 1 ? 'student' : 'students' }}</span>
+    </div>
+  @endif
   @if($data['subjects'] === [])<div class="alert alert-warning">This class has no subjects yet. Tick them on "Subjects offered by each class".</div>@endif
   @if($data['students']->isEmpty())<div class="alert alert-warning">This class has no registered students.</div>@endif
   @if($printReady)

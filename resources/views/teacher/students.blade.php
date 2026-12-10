@@ -4,6 +4,7 @@
   <h3 class="emc-page-title"><x-icon name="users" />{{ $class->label() }}: students and login IDs</h3><a class="emc-icon-label" href="{{ route('teacher.dashboard') }}"><x-icon name="arrow-left" />Back</a>
 </div>
 <p class="text-muted">Every student needs a login ID to be part of the school records and to get a report card, even if the class never does CBT. Register a student here and the ID is created for you.</p>
+<div class="alert alert-light border"><strong>{{ $students->count() }}</strong> {{ $students->count() === 1 ? 'student is' : 'students are' }} currently registered in {{ $class->label() }}.</div>
 
 {{-- Shown ONCE right after adding a student or resetting a password --}}
 @if(session('new_student'))

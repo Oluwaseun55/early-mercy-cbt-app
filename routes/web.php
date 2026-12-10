@@ -72,6 +72,7 @@ Route::middleware(\App\Http\Middleware\AdminAuth::class)->prefix('admin')->name(
     Route::get('/mark-sheets/{schoolClass}/{subject}', [TeacherController::class, 'adminSheet'])->name('sheet');
     Route::post('/mark-sheets/{schoolClass}/{subject}', [TeacherController::class, 'adminSaveSheet'])->name('sheet.save');
     Route::post('/mark-sheets/{schoolClass}/{subject}/cbt', [TeacherController::class, 'adminImportCbt'])->name('sheet.cbt');
+    Route::post('/mark-sheets/{schoolClass}/{subject}/cbt/{exam}/theory', [TeacherController::class, 'adminSaveCbtTheory'])->name('sheet.cbt.theory');
     // Exam / question management
     Route::post('/exams/{exam}/publish', [ExamManageController::class, 'togglePublish'])->name('exams.publish');
     Route::get('/exams/{exam}/edit', [ExamManageController::class, 'editExam'])->name('exams.edit');
@@ -80,6 +81,7 @@ Route::middleware(\App\Http\Middleware\AdminAuth::class)->prefix('admin')->name(
     Route::get('/objective/{question}/edit', [ExamManageController::class, 'editObjective'])->name('objective.edit');
     Route::put('/objective/{question}', [ExamManageController::class, 'updateObjective'])->name('objective.update');
     Route::delete('/objective/{question}', [ExamManageController::class, 'deleteObjective'])->name('objective.delete');
+    Route::post('/objective/{question}/restore', [ExamManageController::class, 'restoreObjective'])->name('objective.restore');
     Route::get('/theory/{question}/edit', [ExamManageController::class, 'editTheory'])->name('theory.edit');
     Route::put('/theory/{question}', [ExamManageController::class, 'updateTheory'])->name('theory.update');
     Route::delete('/theory/{question}', [ExamManageController::class, 'deleteTheory'])->name('theory.delete');
@@ -115,6 +117,7 @@ Route::middleware(\App\Http\Middleware\AdminAuth::class)->prefix('admin')->name(
 
 Route::middleware(\App\Http\Middleware\StudentAuth::class)->prefix('student')->name('student.')->group(function () {
     Route::get('/', [StudentController::class, 'dashboard'])->name('dashboard');
+    Route::post('/password', [StudentController::class, 'changePassword'])->name('password');
     Route::post('/exams/{exam}/start', [StudentController::class, 'start'])->name('start');
     Route::get('/attempt/{attempt}', [StudentController::class, 'show'])->name('attempt');
     Route::post('/attempt/{attempt}/autosave', [StudentController::class, 'autosave'])->name('autosave');
@@ -135,6 +138,7 @@ Route::middleware(\App\Http\Middleware\TeacherAuth::class)->prefix('teacher')->n
     Route::post('/sheet/{schoolClass}/{subject}/import/confirm', [TeacherController::class, 'marksImportConfirm'])->name('sheet.import.confirm');
     Route::post('/sheet/{schoolClass}/{subject}', [TeacherController::class, 'saveSheet'])->name('sheet.save');
     Route::post('/sheet/{schoolClass}/{subject}/cbt', [TeacherController::class, 'importCbt'])->name('sheet.cbt');
+    Route::post('/sheet/{schoolClass}/{subject}/cbt/{exam}/theory', [TeacherController::class, 'saveCbtTheory'])->name('sheet.cbt.theory');
     Route::get('/broadsheet', [ReportController::class, 'broadsheet'])->name('broadsheet');
     Route::get('/cards', [ReportController::class, 'cards'])->name('cards');
     Route::get('/card/{student}', [ReportController::class, 'card'])->name('card');

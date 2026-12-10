@@ -1,1 +1,0 @@
-import{R as a}from"./app-CyaNXy-n.js";function n({name:e,sprite:r}){return!e||!r?null:a.createElement("svg",{className:"emc-icon","aria-hidden":"true",focusable:"false"},a.createElement("use",{href:`${r}#icon-${e}`}))}export{n as I};

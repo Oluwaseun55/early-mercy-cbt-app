@@ -22,7 +22,7 @@
   <form method="post" action="{{ route('admin.import.questions.preview',$exam) }}" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap">
     @csrf
     <input class="form-control" style="max-width:360px" type="file" name="file" accept=".csv,.txt" required>
-    <button class="btn btn-primary">Preview</button>
+    <button class="btn btn-primary">Next: preview</button>
   </form>
 </div>
 

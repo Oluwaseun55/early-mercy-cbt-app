@@ -13,7 +13,7 @@
   <form method="post" action="{{ route('admin.import.theory-marks.preview', $exam) }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
     @csrf
     <input class="form-control" style="max-width:380px" type="file" name="file" accept=".csv,.txt" required>
-    <button class="btn btn-primary">Preview theory marks</button>
+    <button class="btn btn-primary">Next: preview theory marks</button>
   </form>
 </div>
 @if($rows !== null)

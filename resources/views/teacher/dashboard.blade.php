@@ -10,13 +10,18 @@
     'sheets' => $sheets->map(fn ($p) => [
       'className' => $p['class']->label(),
       'subject' => $p['subject']->name,
+      'studentCount' => $p['studentCount'],
+      'readyAttemptCount' => $p['readyAttemptCount'],
       'href' => route('teacher.sheet', [$p['class'], $p['subject']]),
     ])->values(),
     'classes' => $headOf->map(fn ($c) => [
       'id' => $c->id,
       'label' => $c->label(),
+        'studentCount' => $c->students()->count(),
       'resultsUrl' => route('teacher.broadsheet', ['class_id' => $c->id]),
       'studentsUrl' => route('teacher.students', $c),
+        'remarksUrl' => route('teacher.remarks', ['class_id' => $c->id]),
+        'isClassTeacher' => true,
     ])->values(),
   ];
 @endphp

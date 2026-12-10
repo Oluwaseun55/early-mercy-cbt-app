@@ -1,9 +1,20 @@
 <?php
 namespace App\Http\Controllers;
-use Illuminate\Http\Request; use Illuminate\Support\Carbon; use App\Models\{Exam,Attempt,ObjectiveQuestion,Student};
+use Illuminate\Http\Request; use Illuminate\Support\Carbon; use Illuminate\Support\Facades\Hash; use App\Models\{Exam,Attempt,ObjectiveQuestion,Student};
 class StudentController extends Controller {
  private function own(Attempt $a){abort_unless($a->student_id==session('student_id'),403); return $a;}
  public function dashboard(){ $s=Student::with('schoolClass')->findOrFail(session('student_id')); $exams=Exam::where('school_class_id',$s->school_class_id)->where('is_published',true)->with('subject')->get(); return view('student.dashboard',['student'=>$s,'exams'=>$exams]); }
+ public function changePassword(Request $r)
+ {
+  $data=$r->validate([
+   'current_password'=>'required|string',
+   'password'=>'required|string|min:6|confirmed|different:current_password',
+  ]);
+  $student=Student::findOrFail(session('student_id'));
+  if(!Hash::check($data['current_password'],$student->password))return back()->withErrors(['current_password'=>'The current password is incorrect.']);
+  $student->update(['password'=>Hash::make($data['password'])]);
+  return back()->with('success','Password changed.');
+ }
 
  // Start (or resume) an exam attempt for the logged-in student.
  public function start(Exam $exam){
@@ -13,7 +24,7 @@ class StudentController extends Controller {
   $a=Attempt::where('exam_id',$exam->id)->where('student_id',$s->id)->first();
   if(!$a){
    // Pick the random question set ONCE and save it, so refresh/re-login never changes it
-   $pool=$exam->objectiveQuestions()->inRandomOrder()->limit($exam->objective_count)->get();
+   $pool=$exam->objectiveQuestions()->where('is_active',true)->inRandomOrder()->limit($exam->objective_count)->get();
    abort_if($pool->count()<$exam->objective_count,422,'The question bank does not contain enough objective questions.');
    $ids=$pool->pluck('id')->shuffle()->values()->all();
    // Shuffle the A-D options separately for every question

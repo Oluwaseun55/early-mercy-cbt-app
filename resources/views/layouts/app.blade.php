@@ -17,6 +17,12 @@
         <img src="{{ asset('images/logo.svg') }}" alt="" height="38">
         <span>Early Mercy College</span>
       </a>
+      @php
+        $backFallback = session('admin_id') ? route('admin.dashboard')
+          : (session('teacher_id') ? route('teacher.dashboard')
+          : (session('student_id') ? route('student.dashboard') : route('home')));
+      @endphp
+      <button id="app-back-button" class="btn btn-sm btn-outline-light" type="button" data-fallback="{{ $backFallback }}" @if(request()->routeIs('student.attempt', 'student.theory')) data-exam-in-progress="true" @endif aria-label="Go back to the previous page">Back</button>
       @if(session('admin_id'))
         <a class="emc-nav-dashboard" href="{{ route('admin.dashboard') }}"><x-icon name="school" />Dashboard</a>
         <div class="emc-nav-user">
@@ -69,6 +75,39 @@
       form.requestSubmit();
     });
   }));
+  const appBackButton=document.getElementById('app-back-button');
+  if(appBackButton)appBackButton.addEventListener('click',()=>{
+    if(appBackButton.dataset.examInProgress&&!confirm('Leave this exam page? The exam timer will continue running.'))return;
+    const referrer=document.referrer;
+    const sameOrigin=referrer===location.origin||referrer.startsWith(location.origin+'/');
+    if(sameOrigin&&history.length>1)history.back();
+    else location.assign(appBackButton.dataset.fallback);
+  });
+  document.querySelectorAll('input[type="password"]').forEach(input=>{
+    const wrapper=document.createElement('div');
+    wrapper.className='input-group';
+    const spacing=[...input.classList].filter(name=>/^mb-\d+$/.test(name));
+    if(spacing.length){
+      wrapper.classList.add(...spacing);
+      input.classList.remove(...spacing);
+    }
+    input.parentNode.insertBefore(wrapper,input);
+    wrapper.appendChild(input);
+    const toggle=document.createElement('button');
+    toggle.className='btn btn-outline-secondary';
+    toggle.type='button';
+    toggle.textContent='Show';
+    toggle.setAttribute('aria-label','Show password');
+    toggle.setAttribute('aria-pressed','false');
+    toggle.addEventListener('click',()=>{
+      const show=input.type==='password';
+      input.type=show?'text':'password';
+      toggle.textContent=show?'Hide':'Show';
+      toggle.setAttribute('aria-label',show?'Hide password':'Show password');
+      toggle.setAttribute('aria-pressed',String(show));
+    });
+    wrapper.appendChild(toggle);
+  });
   </script>
 </body>
 </html>

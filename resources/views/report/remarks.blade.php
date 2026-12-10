@@ -13,6 +13,10 @@
 </form>
 
 @if($data && $res)
+<div class="d-flex align-items-center gap-2 mb-3">
+  <h4 class="mb-0">{{ $class->label() }}</h4>
+  <span class="badge bg-secondary">{{ $data['students']->count() }} {{ $data['students']->count() === 1 ? 'student' : 'students' }}</span>
+</div>
 @if(!$term->days_opened)<div class="alert alert-warning">The administrator has not set "days school opened" for this term (Terms page), so the card will show "-".</div>@endif
 @if($term->is_locked)<div class="alert alert-dark">This term is locked.</div>@endif
 <form method="post" action="{{ route($who.'.remarks.save') }}">@csrf

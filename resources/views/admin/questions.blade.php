@@ -41,7 +41,7 @@
     <li>Theory marks: questions add up to <b>{{$theorySum}}</b> vs exam theory total <b>{{(float)$exam->theory_total}}</b>
       @if(abs($theorySum-(float)$exam->theory_total) < 0.001)<span class="badge bg-success">OK</span>@else<span class="badge bg-warning text-dark">Does not match</span>@endif</li>
   </ul>
-  @if($locked)<div class="text-muted mt-2">Students have already started this exam: answers keys, marks and deleting are locked.</div>@endif
+  @if($locked)<div class="text-muted mt-2">Edits to questions already used by students create a new version for future attempts. Removing a question hides it from future attempts while keeping existing attempts and results intact.</div>@endif
 </div>
 
 {{-- ADD OBJECTIVE --}}
@@ -68,10 +68,16 @@
 <ol>@foreach($objective as $q)
   <li class="mb-2">{{$q->question}} <small class="text-muted">[Correct: {{$q->correct_option}} | {{(float)$q->mark}} mark]</small>
     <a class="btn btn-sm btn-outline-secondary" href="{{route('admin.objective.edit',$q)}}">Edit</a>
-    @unless($locked)
-    <form class="d-inline" method="post" action="{{route('admin.objective.delete',$q)}}" onsubmit="return confirm('Delete this question?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Delete</button></form>
-    @endunless
+    <form class="d-inline" method="post" action="{{route('admin.objective.delete',$q)}}" onsubmit="return confirm('Remove this question from future attempts? Existing student attempts will be preserved.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Remove</button></form>
   </li>@endforeach</ol>
+
+@if($archivedObjective->isNotEmpty())
+<h5>Removed objective questions ({{$archivedObjective->count()}})</h5>
+<ul>@foreach($archivedObjective as $q)
+  <li class="mb-2">{{$q->question}} <small class="text-muted">[Archived; retained for past attempts]</small>
+    <form class="d-inline" method="post" action="{{route('admin.objective.restore',$q)}}" onsubmit="return confirm('Restore this question for future attempts?')">@csrf<button class="btn btn-sm btn-outline-primary">Restore</button></form>
+  </li>@endforeach</ul>
+@endif
 
 <h5>Theory questions ({{$theory->count()}})</h5>
 <ol>@foreach($theory as $q)

@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder {
   foreach(['English Language','Mathematics','Yoruba Language','Marketing','Further Mathematics','Chemistry','Physics','Biology',
            'Agricultural Science','Economics','Basic Technology','Home Economics','Geography','Physical & Health Education',
            'Social Studies','Business Studies','Financial Accounting','Government','CRS/IRS','Civic Education',
-           'Literature in English','Cultural & Creative Art','French Language','Food & Nutrition','Computer Studies','Basic Science','Security Education'] as $subject){
+           'Literature in English','Cultural & Creative Art','French Language','Food & Nutrition','Computer Studies','Basic Science','Security Education','Commerce'] as $subject){
    Subject::firstOrCreate(['name'=>$subject]);
   }
   // Tick the standard subjects for each class LEVEL (junior / primary), but only for classes that have none yet,

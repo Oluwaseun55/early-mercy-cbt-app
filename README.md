@@ -72,7 +72,8 @@ Change this password immediately before using real student data.
 ## Uploading marks and completing report cards
 - Mark sheets use the configured report-card maxima in `config/school.php` (default: 1st CA 15, 2nd CA 10, Assignment 5, Exam 70). The upload template adapts to the class's configured columns.
 - In Admin > **Enter student marks** (or a teacher's assigned mark sheet), select a class and subject. Download the populated CSV, keep `admission_no` unchanged, fill the CA/manual mark columns, then upload and preview it. Blank CSV cells leave existing marks unchanged; enter `0` for an actual zero. An invalid row blocks the whole import. Use `admission_no,ca1,ca2,ca3,exam` as the default columns.
-- For a CBT exam, Admin > Examinations > **Theory marks** shows each objective score. Enter theory marks there or download the theory CSV, fill `theory_score`, and preview/confirm the upload. The theory score must be within that exam's configured maximum.
+- For a CBT exam, Admin > Examinations > **Theory marks** shows each objective score. Assigned teachers can review objective/theory scores and save theory marks from their class-subject mark sheet. The theory score must be within that exam's configured maximum.
+- Subject mark sheets show the professional mark columns: 1st CA /15, 2nd CA /10, Assignment /5, CBT /30, Theory /40, and Exam /70. When an exam includes theory, CBT is scaled to 30 and theory to 40, then combined into the 70-mark Exam column. Assignments and imports are saved without deleting or changing existing student records.
 - Return to the class/subject mark sheet and select **Import CBT scores**. The app combines the objective + theory raw scores and scales the result to the report-card Exam maximum (70 by default). This fills only the Exam column and preserves CA marks.
 - Check the class broadsheet for missing marks. Report-card printing stays blocked until every required CA and Exam mark is present for every student. A blank is "not entered"; `0` is a real mark.
 - Admin > **CBT results and scores** lists attempts, objective marks, theory marks, combined CBT totals and completion status. Objective marks appear after the student completes the objective section; theory remains pending until marked.
@@ -90,9 +91,9 @@ Change this password immediately before using real student data.
 
 1. Install XAMPP (PHP 8.1 or newer) on the server PC. If the app folder you transfer includes `vendor` and `public/build/manifest.json`, Composer and Node.js are not needed on that server; otherwise prepare those dependencies and assets before transferring the folder. Prepare/import questions while you have internet access if needed.
 2. Start Apache and MySQL in XAMPP. Use the server's `.env` DB settings (`DB_HOST=127.0.0.1`).
-3. Give the server PC a fixed IP in the router (DHCP reservation), e.g. `192.168.1.10`. Find it with `ipconfig`.
-4. Serve the app with XAMPP Apache (NOT `php artisan serve`). Put the project in `C:\project\htdocs\early-mercy-cbt-app`, paste `deploy/xampp-vhost.conf` into `C:\project\apache\conf\extra\httpd-vhosts.conf`, ensure `Include conf/extra/httpd-vhosts.conf` is enabled in `httpd.conf`, and restart Apache. Allow port 80 in Windows Firewall on the Private network.
-5. On any phone or PC connected to the school Wi-Fi open `http://192.168.1.10/student/login` (use your server's IP).
+3. Give the server PC a fixed IP in the router (DHCP reservation), e.g. `10.159.97.6`. Find it with `ipconfig`. Without a DHCP reservation, the address can change when the PC reconnects or its lease renews.
+4. Serve the app with XAMPP Apache (NOT `php artisan serve`). Put the project in `C:\project\htdocs\early-mercy-cbt-app`, paste `deploy/xampp-vhost.conf` into `C:\project\apache\conf\extra\httpd-vhosts.conf`, confirm `Listen 8080` and `Include conf/extra/httpd-vhosts.conf` are enabled in `httpd.conf`, then restart Apache. Allow port 8080 in Windows Firewall on the Private network.
+5. On any phone or PC connected to the school Wi-Fi open `http://10.159.97.6:8080/student/login` (replace the sample address with the current server IP).
 6. **After setup, unplug the internet.** All pages, styles and exams are served from the server itself (Bootstrap is bundled in `public/vendor`; there are no CDN or online calls).
 7. Test with the router's internet cable removed before exam day.
 
@@ -101,10 +102,10 @@ When the school server remains reachable over Wi-Fi, the exam works without inte
 Student flow: the administrator creates the account, gives the student the generated login ID and temporary password, and the student signs in at `/student/login`.
 
 ## Student accounts, phone link and QR
-- Student self-registration is disabled by default. An unknown login ID/password is rejected and cannot start an exam. Admin > Students > **Register student** creates a unique `EMC` login ID and temporary password; both are shown once in the success message. Give them securely to the student. Use **Reset password** if the password is lost. For CSV imports, print the generated login slips immediately.
-- To find the phone link, on the XAMPP server run `ipconfig` and note the IPv4 address of the Wi-Fi/LAN adapter (for example `192.168.1.10`). Reserve that address in the router. Phones connected to the same Wi-Fi open `http://192.168.1.10/student/login` (replace the sample IP with the server's IP).
+- Student self-registration is disabled by default. An unknown login ID/password is rejected and cannot start an exam. Admin > Students > **Register student** creates a unique `EMC` login ID and temporary password; both are shown once in the success message. Students can change a known password on their dashboard; if it is lost, Admin > Students or the class teacher can **Reset password**. For CSV imports, print the generated login slips immediately.
+- To find the phone link, on the XAMPP server run `ipconfig` and note the IPv4 address of the Wi-Fi/LAN adapter (for example `10.159.97.6`). Reserve that address in the router. Phones connected to the same Wi-Fi open `http://10.159.97.6:8080/student/login` (replace the sample IP with the server's IP).
 - Admin > Students displays a QR code for the student login page. Scan it with a phone camera. The QR opens the login page only; the student still needs an account, login ID and password. Download/print the QR for students.
-- If the admin opens the site on `localhost`, configure `STUDENT_LOGIN_URL=http://192.168.1.10/student/login` in `.env` so the QR points to the server's LAN address, not the admin computer's localhost. After changing `.env`, run `php artisan config:clear` (or rebuild the config cache with `php artisan config:cache`).
+- Leave `STUDENT_LOGIN_URL` blank in the local `.env` to make the student QR use the hostname and port the admin used to open the app. For a stable printed QR, set a router-reserved address explicitly (for example, `STUDENT_LOGIN_URL=http://10.159.97.6:8080/student/login`). After changing `.env`, run `php artisan config:clear` (or rebuild the config cache with `php artisan config:cache`).
 - Allow Apache through Windows Firewall on the Private network. Test the link and QR from a phone on the school Wi-Fi before exam day. If the server's IP changes, update the QR link and print it again.
 
 ## Answer protection
@@ -117,7 +118,7 @@ Report card module (CA + exam, total, grade, print/PDF); bulk import of question
 
 
 ## Error-prevention checklist (read before exam day)
-1. XAMPP must have PHP 8.1+ (Laravel 10). Check at `http://localhost/dashboard`. The student CSV confirmation raises the PHP execution limit to 300 seconds; if the host disallows `set_time_limit`, increase `max_execution_time` in XAMPP's `php.ini` and restart Apache.
+1. XAMPP must have PHP 8.1+ (Laravel 10). Check at `http://localhost:8080/dashboard`. The student CSV confirmation raises the PHP execution limit to 300 seconds; if the host disallows `set_time_limit`, increase `max_execution_time` in XAMPP's `php.ini` and restart Apache.
 2. Set `APP_DEBUG=false` and `APP_ENV=production` in `.env` so errors never show internals to students. If serving the LAN over plain HTTP, also set `SESSION_SECURE_COOKIE=false` so browsers send the login session cookie. This does not encrypt passwords or session traffic; use a trusted, password-protected school network, and set it to `true` when HTTPS is enabled.
 3. Change the admin password; reset students' default passwords if you created them manually.
 4. Make sure the class dropdown is populated (the seeder adds Primary 1 - SS 3).
@@ -143,7 +144,7 @@ Report card module (CA + exam, total, grade, print/PDF); bulk import of question
 - **Publish / Unpublish** from the Exams list (a LIVE badge shows what students can see). Publishing is refused if the bank has fewer objective questions than the exam needs.
 - **Edit / Delete** exams, objective questions and theory questions.
 - **Readiness check** at the top of each question page: question count, objective marks vs total, theory marks vs total.
-- **Locks after students start:** class, subject, number of questions, correct answers, marks, and deleting questions or the exam are frozen (typos can still be fixed). To stop an exam, use Unpublish.
+- **Preserving past results:** an exam with student attempts cannot be hard-deleted; Unpublish it to hide it from students while keeping the attempts and results. Objective questions can still be fully edited or removed. If an attempt already used a question, edits create a new version and removal archives it, preserving the original question and score for that attempt. These changes apply to future attempts; archived questions can be restored.
 
 ## Teachers, marks and report cards (works for ALL students, with or without CBT)
 Setup order (admin):
@@ -152,7 +153,9 @@ Setup order (admin):
 3. **Subjects per class:** tick the subjects each class offers.
 4. **Teachers:** add teachers; make one the *class teacher* of a class (can record ALL subjects of that class and print its report cards) and/or assign individual class+subject pairs.
 
-Teachers (`/teacher/login`) open their mark sheets and enter CA1, CA2, CA3 and Exam. Admins can enter the same scores from Admin > **Enter student marks**. An empty box means "not entered" (different from 0); a mark above its maximum rejects the whole save so nothing is half-saved. Objective CBT answers are scored automatically; the admin enters theory marks, then an admin or teacher can import the combined objective + theory score into the report-card Exam column, scaled to its maximum (70 by default). This replaces the existing Exam-column value for students with completed CBT scores.
+Teachers (`/teacher/login`) open their mark sheets and enter CA1, CA2, CA3 and Exam. Teachers can change a known password from their dashboard; if it is lost, an admin can reset it from Admin > Teachers. Admins can enter the same scores from Admin > **Enter student marks**. An empty box means "not entered" (different from 0); a mark above its maximum rejects the whole save so nothing is half-saved. Objective CBT answers are scored automatically; the admin enters theory marks, then an admin or teacher can import the combined objective + theory score into the report-card Exam column, scaled to its maximum (70 by default). This replaces the existing Exam-column value for students with completed CBT scores.
+
+Subject teachers may open only the mark sheet for their assigned class-subject pair and cannot open another subject or class report cards. Class teachers can manage their class's student list and login IDs, enter marks for all subjects offered by their class, view every subject result for each student, set attendance/comments/ratings, and print report cards. The dashboard shows the registered student count for each class.
 
 Automatic: total, grade, remark, subject class average, student average, class position (ties share a position), and a list of what each student is still awaiting. All report-card printing stays locked until every student in the selected class has every required CA/test and Exam mark. Registered students get cards whether or not they took CBT.
 Class teacher / admin: *Class results and report cards* > choose class and term > print all cards when complete, or an individual completed student's card. Use the browser's Print > Save as PDF. Everything runs offline.

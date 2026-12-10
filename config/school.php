@@ -85,7 +85,11 @@ return [
         ],
         'senior' => [
             'label' => 'Senior Secondary (SS)', 'match' => '/^\s*SS/i', 'override' => [],
-            'default_subjects' => [],   // senior subjects differ by department: tick them on "Subjects offered by each class"
+            // Common SS subjects so the class/subject lists are not empty. Departments differ, so on
+            // "Subjects offered by each class" untick what an SS class does not offer (or tick extra ones).
+            'default_subjects' => ['English Language', 'Mathematics', 'Civic Education', 'Economics', 'Biology', 'Chemistry', 'Physics',
+                                   'Further Mathematics', 'Agricultural Science', 'Financial Accounting', 'Commerce', 'Government',
+                                   'Literature in English', 'Geography', 'CRS/IRS', 'Yoruba Language', 'Computer Studies', 'Marketing'],
         ],
         'primary' => [
             'label' => 'Primary / Nursery', 'match' => '/^\s*(Primary|Pry|Nursery|Basic|Creche)/i', 'override' => [],

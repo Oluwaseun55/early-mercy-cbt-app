@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Attempt, Exam, SchoolClass, Score, Student, Subject, Term};
+use App\Models\{Attempt, Exam, SchoolClass, Score, Student, Subject, Teacher, TeacherSubject, Term};
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -152,7 +152,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
 
         $this->get(route('admin.sheet.import', array_merge($routeParams, ['exam_id' => $this->exam->id])))
             ->assertOk()
-            ->assertSee('51.3');
+            ->assertSee('48');
         $this->assertDatabaseCount('scores', 0);
 
         $this->post(route('admin.sheet.import.confirm', $routeParams), ['exam_id' => $this->exam->id])
@@ -170,7 +170,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'ca1' => 12,
             'ca2' => 8,
             'ca3' => 4,
-            'exam' => 51.3,
+            'exam' => 48,
         ]);
     }
 
@@ -274,7 +274,45 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'exam' => 51.3,
+            'exam' => 48,
+        ]);
+    }
+
+    public function test_assigned_teacher_can_edit_objective_and_theory_marks_in_the_student_row(): void
+    {
+        $attempt = Attempt::create([
+            'exam_id' => $this->exam->id,
+            'student_id' => $this->student->id,
+            'objective_question_ids' => [],
+            'objective_answers' => [],
+            'option_orders' => [],
+            'objective_score' => 8,
+            'theory_score' => null,
+            'status' => 'theory',
+        ]);
+        $teacher = Teacher::create([
+            'name' => 'English Teacher',
+            'username' => 'english.teacher',
+            'password' => 'unused',
+        ]);
+        TeacherSubject::create([
+            'teacher_id' => $teacher->id,
+            'school_class_id' => $this->class->id,
+            'subject_id' => $this->subject->id,
+        ]);
+
+        $this->withSession(['teacher_id' => $teacher->id])
+            ->post(route('teacher.sheet.cbt.theory', [$this->class, $this->subject, $this->exam]), [
+                'objective_scores' => [$attempt->id => 9],
+                'scores' => [$attempt->id => 4],
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('attempts', [
+            'id' => $attempt->id,
+            'objective_score' => 9,
+            'theory_score' => 4,
+            'status' => 'completed',
         ]);
     }
 
