@@ -4,12 +4,11 @@
  | EDIT HERE to change maximum marks, labels, grades, traits or bill items - no code changes needed.
  */
 return [
-    // ---- Continuous assessment: 3 parts, 15 + 10 + 5 = 30 ; Exam = 70 ; Total = 100 ----
-    // (Read from the handwritten booklet: second box always 10, third box always 5.
-    //  Change the labels/maxima if the school's three CA columns are different.)
+    // ---- Continuous assessment: 10 + 15 + 5 = 30 ; Exam = 70 ; Total = 100 ----
+    // CBT = 40 and theory = 30 make up the Exam = 70.
     'parts' => [
-        ['key' => 'ca1', 'label' => '1st CA',     'max' => 15],
-        ['key' => 'ca2', 'label' => '2nd CA',     'max' => 10],
+        ['key' => 'ca1', 'label' => '1st CA',     'max' => 10],
+        ['key' => 'ca2', 'label' => '2nd CA',     'max' => 15],
         ['key' => 'ca3', 'label' => 'Assignment', 'max' => 5],
     ],
     'exam_max' => 70,

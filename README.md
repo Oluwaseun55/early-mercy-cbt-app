@@ -70,10 +70,10 @@ Change this password immediately before using real student data.
 10. Open Admin > **Class results and report cards**. Printing is enabled only after all required subject marks for every student are complete.
 
 ## Uploading marks and completing report cards
-- Mark sheets use the configured report-card maxima in `config/school.php` (default: 1st CA 15, 2nd CA 10, Assignment 5, Exam 70). The upload template adapts to the class's configured columns.
+- Mark sheets use the configured report-card maxima in `config/school.php` (default: 1st CA 10, 2nd CA 15, Assignment 5, Exam 70). The upload template adapts to the class's configured columns.
 - In Admin > **Enter student marks** (or a teacher's assigned mark sheet), select a class and subject. Download the populated CSV, keep `admission_no` unchanged, fill the CA/manual mark columns, then upload and preview it. Blank CSV cells leave existing marks unchanged; enter `0` for an actual zero. An invalid row blocks the whole import. Use `admission_no,ca1,ca2,ca3,exam` as the default columns.
 - For a CBT exam, Admin > Examinations > **Theory marks** shows each objective score. Assigned teachers can review objective/theory scores and save theory marks from their class-subject mark sheet. The theory score must be within that exam's configured maximum.
-- Subject mark sheets show the professional mark columns: 1st CA /15, 2nd CA /10, Assignment /5, CBT /30, Theory /40, and Exam /70. When an exam includes theory, CBT is scaled to 30 and theory to 40, then combined into the 70-mark Exam column. Assignments and imports are saved without deleting or changing existing student records.
+- Subject mark sheets show: 1st CA /10, 2nd CA /15, Assignment /5, CBT /40, Theory /30, and Exam /70. When an exam includes theory, CBT is scaled to 40 and theory to 30, then combined into the 70-mark Exam column. This configuration change does not delete or alter existing database records.
 - Return to the class/subject mark sheet and select **Import CBT scores**. The app combines the objective + theory raw scores and scales the result to the report-card Exam maximum (70 by default). This fills only the Exam column and preserves CA marks.
 - Check the class broadsheet for missing marks. Report-card printing stays blocked until every required CA and Exam mark is present for every student. A blank is "not entered"; `0` is a real mark.
 - Admin > **CBT results and scores** lists attempts, objective marks, theory marks, combined CBT totals and completion status. Objective marks appear after the student completes the objective section; theory remains pending until marked.
@@ -171,7 +171,7 @@ The card layout is a clean default; it will be restyled to the school's own form
 
 ## Report card = the school's own format (v10)
 Built from the photo of the Early Mercy College booklet:
-- **Marks:** CA 30 (1st CA 15 + 2nd CA 10 + Assignment 5) + Exam 70 = 100. Labels/maxima are in `config/school.php` (`parts`, `exam_max`) - change them there if the three CA columns are different.
+- **Marks:** CA 30 (1st CA 10 + 2nd CA 15 + Assignment 5) + Exam 70 = 100. Labels/maxima are in `config/school.php` (`parts`, `exam_max`) - change them there if the three CA columns are different.
 - **Grades:** A1 75-100, B2 70-74, B3 65-69, C4 60-64, C5 55-59, C6 50-54, D7 45-49, E8 40-44, F9 0-39.
 - **Page 1:** student info, times school opened / present / absent, next term begins/ends, subjects (CA parts, CA total, Exam, Total, Grade, Remark, Class average, subject teacher), affective / psychomotor ratings (5-1), grade key, promotion stamp, class teacher and principal comments with signature lines.
 - **Page 2 (optional):** school bills (fee items per class and term, outstanding fees per student, grand total, parent acknowledgment).

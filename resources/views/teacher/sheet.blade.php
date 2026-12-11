@@ -43,8 +43,8 @@
             <thead>
               <tr>
                 <th>Student</th>
-                <th>CBT / 30</th>
-                <th>Theory / 40</th>
+                <th>CBT / 40</th>
+                <th>Theory / 30</th>
                 <th>Exam / {{ $cfg['exam_max'] }}</th>
                 <th>Status</th>
               </tr>
@@ -55,15 +55,15 @@
                   $objectiveReady = $attempt->status !== 'objective';
                   $theoryReady = (float) $exam->theory_total === 0.0 || $attempt->theory_score !== null;
                   $cbtScaled = $objectiveReady && (float) $exam->objective_total > 0
-                    ? round(min((float) $attempt->objective_score / (float) $exam->objective_total, 1) * 30, 1)
+                    ? round(min((float) $attempt->objective_score / (float) $exam->objective_total, 1) * 40, 1)
                     : null;
                   $theoryScaled = $objectiveReady && (float) $exam->theory_total > 0
-                    ? ($attempt->theory_score !== null ? round(min((float) $attempt->theory_score / (float) $exam->theory_total, 1) * 40, 1) : null)
+                    ? ($attempt->theory_score !== null ? round(min((float) $attempt->theory_score / (float) $exam->theory_total, 1) * 30, 1) : null)
                     : null;
                   $examScaled = $theoryReady
                     ? ((float) $exam->theory_total > 0
                         ? round((float) ($cbtScaled ?? 0) + (float) ($theoryScaled ?? 0), 1)
-                        : round(min((float) $attempt->objective_score / (float) $exam->objective_total, 1) * 70, 1))
+                        : round(min((float) $attempt->objective_score / (float) $exam->objective_total, 1) * 40, 1))
                     : null;
                 @endphp
                 <tr>
@@ -75,7 +75,7 @@
                           name="objective_scores[{{ $attempt->id }}]" value="{{ $attempt->objective_score }}"
                           aria-label="Objective mark for {{ $attempt->student->name }}"
                           {{ $term->is_locked ? 'disabled' : '' }}>
-                        <small class="text-muted">Scaled: {{ $cbtScaled !== null ? $cbtScaled.' / 30' : '—' }}</small>
+                        <small class="text-muted">Scaled: {{ $cbtScaled !== null ? $cbtScaled.' / 40' : '—' }}</small>
                       @else
                         {{ $attempt->objective_score.' / '.$exam->objective_total }}
                       @endif
@@ -137,8 +137,8 @@
   <tr>
     <th>#</th><th>Student</th>
     @foreach($cols as $col)<th style="width:100px">{{ $col['label'] }}<br><small>/{{ $col['max'] }}</small></th>@endforeach
-    <th style="width:100px">CBT Marks<br><small>/30</small></th>
-    <th style="width:100px">Theory Marks<br><small>/40</small></th>
+    <th style="width:100px">CBT Marks<br><small>/40</small></th>
+    <th style="width:100px">Theory Marks<br><small>/30</small></th>
     <th style="width:100px">Exam<br><small>/{{ $cfg['exam_max'] }}</small></th>
     <th>Total<br><small>/100</small></th>
   </tr>
@@ -159,15 +159,15 @@
       if ($latestCbtExam && $latestAttempt) {
         $objectiveReady = $latestAttempt->status !== 'objective';
         if ($objectiveReady && (float) $latestCbtExam->objective_total > 0) {
-          $latestCbt = round(min((float) $latestAttempt->objective_score / (float) $latestCbtExam->objective_total, 1) * 30, 1);
+          $latestCbt = round(min((float) $latestAttempt->objective_score / (float) $latestCbtExam->objective_total, 1) * 40, 1);
         }
         if ((float) $latestCbtExam->theory_total > 0 && $latestAttempt->theory_score !== null) {
-          $latestTheory = round(min((float) $latestAttempt->theory_score / (float) $latestCbtExam->theory_total, 1) * 40, 1);
+          $latestTheory = round(min((float) $latestAttempt->theory_score / (float) $latestCbtExam->theory_total, 1) * 30, 1);
         }
         if ($latestCbt !== null && ((float) $latestCbtExam->theory_total === 0.0 || $latestTheory !== null)) {
           $latestExam = (float) $latestCbtExam->theory_total > 0
             ? round($latestCbt + ($latestTheory ?? 0), 1)
-            : round(min((float) $latestAttempt->objective_score / (float) $latestCbtExam->objective_total, 1) * 70, 1);
+            : round(min((float) $latestAttempt->objective_score / (float) $latestCbtExam->objective_total, 1) * 40, 1);
         }
       }
     @endphp
@@ -176,9 +176,9 @@
         <input class="form-control form-control-sm mark" type="number" inputmode="decimal" step="0.5" min="0" max="{{ $latestCbtExam->objective_total }}"
           name="scores[{{ $s->id }}][cbt_objective]" value="{{ old('scores.'.$s->id.'.cbt_objective', (float) $latestAttempt->objective_score) }}"
           aria-label="Objective mark for {{ $s->name }}" {{ $term->is_locked ? 'disabled' : '' }}>
-        <small class="text-muted d-block text-center">{{ $latestCbt !== null ? rtrim(rtrim(number_format($latestCbt,1),'0'),'.').' / 30' : '—' }}</small>
+        <small class="text-muted d-block text-center">{{ $latestCbt !== null ? rtrim(rtrim(number_format($latestCbt,1),'0'),'.').' / 40' : '—' }}</small>
       @else
-        <span class="text-muted">{{ $latestCbt !== null ? rtrim(rtrim(number_format($latestCbt,1),'0'),'.').' / 30' : 'No CBT attempt' }}</span>
+        <span class="text-muted">{{ $latestCbt !== null ? rtrim(rtrim(number_format($latestCbt,1),'0'),'.').' / 40' : 'No CBT attempt' }}</span>
       @endif
     </td>
     <td>
@@ -186,7 +186,7 @@
         <input class="form-control form-control-sm mark" type="number" inputmode="decimal" step="0.5" min="0" max="{{ $latestCbtExam->theory_total }}"
           name="scores[{{ $s->id }}][cbt_theory]" value="{{ old('scores.'.$s->id.'.cbt_theory', $latestAttempt->theory_score !== null ? (float) $latestAttempt->theory_score : '') }}"
           aria-label="Theory mark for {{ $s->name }}" {{ $term->is_locked ? 'disabled' : '' }}>
-        <small class="text-muted d-block text-center">{{ $latestTheory !== null ? rtrim(rtrim(number_format($latestTheory,1),'0'),'.').' / 40' : 'Not entered' }}</small>
+        <small class="text-muted d-block text-center">{{ $latestTheory !== null ? rtrim(rtrim(number_format($latestTheory,1),'0'),'.').' / 30' : 'Not entered' }}</small>
       @else
         <span class="text-muted">{{ (float) ($latestCbtExam->theory_total ?? 0) > 0 ? 'No theory mark' : 'N/A' }}</span>
       @endif

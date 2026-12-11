@@ -487,16 +487,16 @@ class TeacherController extends Controller
 
         if ($theoryTotal > 0) {
             $cbt = $objectiveTotal > 0
-                ? min((float) $attempt->objective_score / $objectiveTotal, 1) * 30
+                ? min((float) $attempt->objective_score / $objectiveTotal, 1) * 40
                 : 0;
             $theory = $theoryScore !== null
-                ? min($theoryScore / $theoryTotal, 1) * 40
+                ? min($theoryScore / $theoryTotal, 1) * 30
                 : 0;
             return round($cbt + $theory, 1);
         }
 
         $cbt = $objectiveTotal > 0
-            ? min((float) $attempt->objective_score / $objectiveTotal, 1) * 70
+            ? min((float) $attempt->objective_score / $objectiveTotal, 1) * 40
             : 0;
         return round($cbt, 1);
     }
@@ -574,7 +574,7 @@ class TeacherController extends Controller
                         $updatedObjective = (float) ($row['objective_score'] ?? $attempt->objective_score);
                         $updatedTheory = (float) ($row['theory_score'] ?? $attempt->theory_score);
                         $cbt = (float) $latestExam->objective_total > 0
-                            ? min($updatedObjective / (float) $latestExam->objective_total, 1) * 30
+                            ? min($updatedObjective / (float) $latestExam->objective_total, 1) * 40
                             : 0;
                         $theoryReady = (float) $latestExam->theory_total <= 0
                             || $updatedTheory > 0
@@ -582,8 +582,8 @@ class TeacherController extends Controller
                             || array_key_exists('theory_score', $row);
                         if ($theoryReady) {
                             $scaledExam = (float) $latestExam->theory_total > 0
-                                ? $cbt + min($updatedTheory / (float) $latestExam->theory_total, 1) * 40
-                                : round(min($updatedObjective / (float) $latestExam->objective_total, 1) * 70, 1);
+                                ? $cbt + min($updatedTheory / (float) $latestExam->theory_total, 1) * 30
+                                : round(min($updatedObjective / (float) $latestExam->objective_total, 1) * 40, 1);
                             $clean[(int) $sid]['exam'] = round($scaledExam, 1);
                         }
                         $cbtUpdates[$attempt->id] = $row;

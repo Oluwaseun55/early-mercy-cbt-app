@@ -62,7 +62,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
 
         $this->post(route('admin.sheet.save', [$this->class, $this->subject]), [
             'scores' => [
-                $this->student->id => ['ca1' => 15, 'ca2' => 10, 'ca3' => 5, 'exam' => 70],
+                $this->student->id => ['ca1' => 10, 'ca2' => 15, 'ca3' => 5, 'exam' => 70],
             ],
         ])
             ->assertRedirect();
@@ -71,8 +71,8 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'ca1' => 15,
-            'ca2' => 10,
+            'ca1' => 10,
+            'ca2' => 15,
             'ca3' => 5,
             'exam' => 70,
         ]);
@@ -87,7 +87,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
 
         $file = UploadedFile::fake()->createWithContent(
             'marks.csv',
-            "admission_no,name,ca1,ca2,ca3,exam\nEMC12345,Test Student,12,8,4,\n"
+            "admission_no,name,ca1,ca2,ca3,exam\nEMC12345,Test Student,10,15,5,\n"
         );
         $this->post(route('admin.sheet.import.preview', [$this->class, $this->subject]), ['file' => $file])
             ->assertRedirect(route('admin.sheet.import', [$this->class, $this->subject]));
@@ -103,9 +103,9 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'ca1' => 12,
-            'ca2' => 8,
-            'ca3' => 4,
+            'ca1' => 10,
+            'ca2' => 15,
+            'ca3' => 5,
             'exam' => null,
         ]);
     }
@@ -142,7 +142,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
         ]);
         $file = UploadedFile::fake()->createWithContent(
             'marks.csv',
-            "admission_no,name,ca1,ca2,ca3,cbt_score,theory_score\nEMC12345,Test Student,12,8,4,8,3\n"
+            "admission_no,name,ca1,ca2,ca3,cbt_score,theory_score\nEMC12345,Test Student,10,15,5,8,3\n"
         );
         $routeParams = [$this->class, $this->subject];
 
@@ -152,7 +152,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
 
         $this->get(route('admin.sheet.import', array_merge($routeParams, ['exam_id' => $this->exam->id])))
             ->assertOk()
-            ->assertSee('48');
+            ->assertSee('50');
         $this->assertDatabaseCount('scores', 0);
 
         $this->post(route('admin.sheet.import.confirm', $routeParams), ['exam_id' => $this->exam->id])
@@ -167,10 +167,10 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'ca1' => 12,
-            'ca2' => 8,
-            'ca3' => 4,
-            'exam' => 48,
+            'ca1' => 10,
+            'ca2' => 15,
+            'ca3' => 5,
+            'exam' => 50,
         ]);
     }
 
@@ -217,7 +217,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
         ]);
         $file = UploadedFile::fake()->createWithContent(
             'marks.csv',
-            "admission_no,name,ca1,ca2,ca3,cbt_score,theory_score\nEMC12345,Test Student,12,,,,\n"
+            "admission_no,name,ca1,ca2,ca3,cbt_score,theory_score\nEMC12345,Test Student,10,,,,\n"
         );
         $routeParams = [$this->class, $this->subject];
 
@@ -231,7 +231,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'ca1' => 12,
+            'ca1' => 10,
             'exam' => null,
         ]);
         $this->assertDatabaseHas('attempts', ['id' => $attempt->id, 'status' => 'objective']);
@@ -274,7 +274,7 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'exam' => 48,
+            'exam' => 50,
         ]);
     }
 
@@ -379,8 +379,8 @@ class MarkEntryAndReportPrintingTest extends TestCase
             'student_id' => $this->student->id,
             'subject_id' => $this->subject->id,
             'term_id' => $this->term->id,
-            'ca1' => 15,
-            'ca2' => 10,
+            'ca1' => 10,
+            'ca2' => 15,
             'ca3' => 5,
             'exam' => 70,
         ]);
